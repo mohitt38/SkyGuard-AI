@@ -1,0 +1,98 @@
+# SkyGuard AI central configuration
+# PROJECT DESIGN DECISION — these are not official IMD / SIH thresholds.
+# See docs/CONTEXT.md and docs/DATA_AND_ML.md.
+
+seed: 42
+
+synthetic:
+  interval_minutes: 10
+  days: 7
+  stations:
+    - AWS_001
+    - AWS_002
+  start_utc: "2026-01-01T00:00:00"
+  temperature:
+    baseline_c: 24.0
+    diurnal_amplitude_c: 6.0
+    noise_std_c: 0.25
+  pressure:
+    baseline_hpa: 1012.0
+    walk_std_hpa: 0.15
+    noise_std_hpa: 0.08
+  humidity:
+    baseline_pct: 65.0
+    noise_std_pct: 1.2
+    # Generation heuristic only — not a meteorological law.
+    temp_coupling: -1.5
+
+injection:
+  anomaly_rate: 0.025
+  spike_magnitude_temp_c: 28.0
+  spike_magnitude_pressure_hpa: 22.0
+  spike_magnitude_humidity_pct: 30.0
+  frozen_duration_steps: 8
+  dropout_duration_steps: 3
+  # Approximate mix of injected event types (normalized in code).
+  type_weights:
+    SPIKE: 0.35
+    FROZEN_VALUE: 0.20
+    COMMUNICATION_ERROR: 0.20
+    PHYSICAL_INCONSISTENCY: 0.15
+    MULTIVARIATE_ANOMALY: 0.10
+
+detection:
+  frozen_min_steps: 6
+  frozen_epsilon: 1.0e-6
+  humidity_min: 0.0
+  humidity_max: 100.0
+  # Demo sanity envelopes — not official operating ranges.
+  temperature_min_c: -20.0
+  temperature_max_c: 55.0
+  pressure_min_hpa: 870.0
+  pressure_max_hpa: 1080.0
+  spike_abs_temp_c: 8.0
+  spike_abs_pressure_hpa: 8.0
+  spike_abs_humidity_pct: 25.0
+  spike_robust_z: 6.0
+  rolling_window: 36
+  robust_z_threshold: 4.0
+  dew_point_tolerance_c: 0.3
+  layer_fire_threshold: 0.50
+  # Joint T/P/RH deviation count required for MULTIVARIATE_ANOMALY.
+  joint_min_variables: 2
+  # Isolation Forest independent-alert floor (mapped 0–1 score).
+  # Training records clean-validation p99; this floor must stay above typical clean scores.
+  ml_independent_min_score: 0.70
+  ensemble:
+    w_rule: 0.30
+    w_statistical: 0.25
+    w_ml: 0.30
+    w_physical: 0.15
+    threshold: 0.50
+  severity:
+    critical: 0.85
+    high: 0.70
+    medium: 0.55
+  health:
+    lookback_hours: 24
+    warning_below: 75.0
+    trend_delta: 0.05
+
+ml:
+  n_estimators: 100
+  contamination: auto
+  random_state: 42
+  train_fraction: 0.70
+  val_fraction: 0.15
+
+replay:
+  interval_ms: 200
+  default_csv: data/sample/aws_sample.csv
+
+paths:
+  sample_csv: data/sample/aws_sample.csv
+  clean_csv: data/sample/aws_sample_clean.csv
+  labels_csv: data/sample/aws_sample_labels.csv
+  model_dir: artifacts/models
+  eval_dir: artifacts/evaluation
+  db_path: artifacts/skyguard.sqlite

@@ -1,0 +1,37 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+dist/
+build/
+
+# Local env and secrets
+.env
+
+# Generated artifacts (DB, models, evaluation JSON)
+artifacts/
+
+# SQLite leftovers if created elsewhere
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+*.tsbuildinfo
+
+# OS / editor
+Thumbs.db
+.DS_Store
+.idea/
+.vscode/
+*.log

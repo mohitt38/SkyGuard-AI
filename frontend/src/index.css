@@ -1,0 +1,227 @@
+:root {
+  color-scheme: dark;
+  --bg: #0b1220;
+  --panel: #121a2b;
+  --border: #243049;
+  --text: #e8eef7;
+  --muted: #8b9bb4;
+  --accent: #3d9cf0;
+  --ok: #4ade80;
+  --warn: #f0b429;
+  --danger: #f07178;
+  font-family: "Segoe UI", "IBM Plex Sans", system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.app-shell {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 20px 20px 48px;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-end;
+}
+
+.topbar h1 {
+  margin: 0;
+  font-size: 1.8rem;
+}
+
+.eyebrow,
+.muted,
+.topbar-note {
+  color: var(--muted);
+  margin: 0;
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0 24px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 10px;
+}
+
+.nav a {
+  padding: 6px 10px;
+  border-radius: 6px;
+  color: var(--muted);
+}
+
+.nav a.active {
+  background: #1a2740;
+  color: var(--text);
+}
+
+.lead {
+  max-width: 720px;
+  color: var(--muted);
+}
+
+.grid-4 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.stat,
+.panel,
+.anomaly-card,
+.chart-wrap,
+.warn-box {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin: 12px 0;
+}
+
+.stat h3,
+.panel h3,
+.anomaly-card h3 {
+  margin: 0 0 8px;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+.stat p {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+}
+
+.pill-ok {
+  background: #16351f;
+  color: var(--ok);
+}
+.pill-warn {
+  background: #3a2e10;
+  color: var(--warn);
+}
+.pill-danger {
+  background: #3a1518;
+  color: var(--danger);
+}
+.pill-info {
+  background: #163044;
+  color: var(--accent);
+}
+
+.anomaly-card header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.anomaly-card dl {
+  margin: 0;
+}
+
+.anomaly-card dt {
+  color: var(--muted);
+  margin-top: 10px;
+  font-size: 0.8rem;
+}
+
+.anomaly-card dd {
+  margin: 4px 0 0;
+}
+
+.banner,
+.actions,
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin: 12px 0;
+}
+
+button,
+select,
+input {
+  background: #1a2740;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+
+button {
+  background: var(--accent);
+  color: #071018;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button.secondary {
+  background: #1a2740;
+  color: var(--text);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  padding: 8px 6px;
+  font-size: 0.92rem;
+}
+
+.error {
+  color: var(--danger);
+}
+
+.warn-box {
+  color: var(--warn);
+}
+
+.prose ul {
+  color: var(--muted);
+}
+
+code {
+  color: #c7d7f0;
+}

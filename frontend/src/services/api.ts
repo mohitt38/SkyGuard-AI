@@ -62,6 +62,15 @@ export const api = {
       method: "POST",
       body: JSON.stringify(payload),
     }),
+  fetchLiveWeather: (coords?: { latitude: number; longitude: number }) =>
+    request<IngestResponse>("/api/v1/weather/live", {
+      method: "POST",
+      body: JSON.stringify(coords ?? {}),
+    }),
+  showSampleFault: () =>
+    request<IngestResponse>("/api/v1/weather/demo-fault", {
+      method: "POST",
+    }),
 };
 
 export function websocketUrl(): string {

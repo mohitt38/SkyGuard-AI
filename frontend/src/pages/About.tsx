@@ -45,6 +45,16 @@ export function AboutPage() {
           <h3>Machine learning</h3>
           <p>Isolation Forest on features derived only from T, P, RH, and time</p>
         </article>
+        <article className="method-card">
+          <div className="method-index">6</div>
+          <h3>Nearby points</h3>
+          <p>Live feed: compare this reading to four nearby public-weather points (~40 km). Not official AWS neighbours.</p>
+        </article>
+        <article className="method-card">
+          <div className="method-index">7</div>
+          <h3>Local baseline</h3>
+          <p>Live feed: compare temperature to the last ~14 days at this hour. Not a multi-year climate record.</p>
+        </article>
       </div>
       <article className="panel">
         <h3>Operating notes</h3>
@@ -52,6 +62,9 @@ export function AboutPage() {
           <li>Not a weather forecast, flood model, or rainfall product</li>
           <li>Alerts are a probable category with evidence, not a confirmed hardware diagnosis</li>
           <li>Suggested values are estimates; raw observations are never overwritten</li>
+          <li>Live city weather is a public API, not an IMD Automatic Weather Station</li>
+          <li>Health trend is a 24-hour / snapshot score, not a predicted failure date</li>
+          <li>No ESP32 or on-site sensor is connected; the ingest API can accept one if you add it later</li>
         </ul>
       </article>
     </section>

@@ -57,7 +57,7 @@ export function EvaluationPage() {
         <li>Model version: {data.model_version ?? "not recorded"}</li>
         <li>Generated at: {data.generated_at}</li>
       </ul>
-      <div className="grid-4">
+      <div className="grid-3">
         <article className="stat">
           <h3>Precision</h3>
           <p>{String(metrics.precision ?? "—")}</p>

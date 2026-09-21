@@ -111,7 +111,7 @@ def ingest_once(api_key: str, city: str, station_id: str, api_base: str) -> int:
     if status in {200, 201}:
         obs = result.get("observation", {})
         print(
-            f"OK {place} → {obs.get('station_id')} "
+            f"OK {place} -> {obs.get('station_id')} "
             f"{observation['temperature_c']:.1f}°C "
             f"{observation['pressure_hpa']} hPa "
             f"{observation['humidity_pct']}% "

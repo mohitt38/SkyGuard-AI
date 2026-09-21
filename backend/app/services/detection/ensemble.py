@@ -14,6 +14,8 @@ from app.services.correction import suggest_corrections
 from app.services.detection.multivariate import detect_multivariate
 from app.services.detection.physical import detect_physical
 from app.services.detection.rules import detect_rules
+from app.services.detection.seasonal import detect_seasonal
+from app.services.detection.spatial import detect_spatial
 from app.services.detection.statistical import detect_statistical
 from app.services.detection.types import HistoryRow, LayerResult
 from app.services.explanation import build_explanation
@@ -25,6 +27,7 @@ TYPE_PRIORITY = [
     AnomalyType.FROZEN_VALUE,
     AnomalyType.PHYSICAL_INCONSISTENCY,
     AnomalyType.RANGE_VIOLATION,
+    AnomalyType.SPATIAL_INCONSISTENCY,
     AnomalyType.MULTIVARIATE_ANOMALY,
     AnomalyType.SPIKE,
 ]
@@ -75,16 +78,20 @@ def detect_observation(
     history: list[HistoryRow],
     future: list[HistoryRow] | None = None,
     cfg: DetectionConfig | None = None,
+    context: dict[str, Any] | None = None,
 ) -> DetectionResult:
     started = perf_counter()
     cfg = cfg or get_skyguard_config().detection
     history_sorted = sorted(history, key=lambda row: row.timestamp)
+    extra = context or {}
     rule = detect_rules(current, history_sorted, cfg)
     statistical = detect_statistical(current, history_sorted, cfg)
     physical = detect_physical(current, cfg)
     multivariate = detect_multivariate(current, history_sorted, cfg)
+    spatial = detect_spatial(current, extra.get("neighbours"), cfg)
+    seasonal = detect_seasonal(current, extra.get("hour_medians"), cfg)
     ml = detect_ml(current, history_sorted, cfg.rolling_window, cfg.layer_fire_threshold)
-    layers = [rule, statistical, physical, multivariate, ml]
+    layers = [rule, statistical, physical, multivariate, spatial, seasonal, ml]
 
     ens = cfg.ensemble
     combined = (
@@ -94,7 +101,14 @@ def detect_observation(
         + ens.w_ml * ml.score
     )
     combined = float(max(0.0, min(1.0, combined)))
-    specific = rule.fired or statistical.fired or physical.fired or multivariate.fired
+    specific = (
+        rule.fired
+        or statistical.fired
+        or physical.fired
+        or multivariate.fired
+        or spatial.fired
+        or seasonal.fired
+    )
     ml_strong = (
         ml.fired
         and ml.score >= cfg.ml_independent_min_score
@@ -117,6 +131,8 @@ def detect_observation(
         "statistical": statistical.as_dict(),
         "physical": physical.as_dict(),
         "multivariate": multivariate.as_dict(),
+        "spatial": spatial.as_dict(),
+        "seasonal": seasonal.as_dict(),
         "ml": ml.as_dict(),
         "combined_score": round(combined, 4),
         "ml_independent_min_score": cfg.ml_independent_min_score,

@@ -4,9 +4,10 @@ import { PageHeader } from "../components/PageHeader";
 import { api } from "../services/api";
 import type { SensorHealth } from "../types/api";
 import { formatNumber, formatTime } from "../utils/format";
+import { readLiveStation } from "../utils/liveStation";
 
 export function SensorHealthPage() {
-  const [station, setStation] = useState("AWS_001");
+  const [station, setStation] = useState(readLiveStation() || "AWS_001");
   const [health, setHealth] = useState<SensorHealth | null>(null);
   const [error, setError] = useState<string | null>(null);
 

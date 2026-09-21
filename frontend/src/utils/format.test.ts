@@ -16,6 +16,7 @@ describe("format helpers", () => {
     expect(anomalyTitle("SPIKE")).toBe("Spike");
     expect(anomalyTitle("FROZEN_VALUE")).toBe("Frozen value");
     expect(anomalyTitle("MULTIVARIATE_ANOMALY")).toBe("Multivariate anomaly");
+    expect(anomalyTitle("SPATIAL_INCONSISTENCY")).toBe("Spatial inconsistency");
   });
 
   it("lists fired detectors only", () => {

@@ -7,6 +7,7 @@ import { StatusPill } from "../components/StatusPill";
 import { api } from "../services/api";
 import type { AnomalyEvent, ModelInfo, Observation, SensorHealth } from "../types/api";
 import { formatTime } from "../utils/format";
+import { readLiveStation } from "../utils/liveStation";
 
 export function OverviewPage() {
   const [status, setStatus] = useState<string>("checking");
@@ -18,9 +19,17 @@ export function OverviewPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    Promise.all([api.health(), api.modelInfo(), api.observations(), api.anomalies({ limit: 1 })])
-      .then(async ([healthRes, modelRes, obsRes, anomRes]) => {
-        const latestObs = obsRes.items[0] ?? null;
+    const savedLive = readLiveStation();
+    Promise.all([
+      api.health(),
+      api.modelInfo(),
+      api.observations(),
+      savedLive ? api.observations(savedLive) : Promise.resolve({ items: [], total: 0 }),
+      api.anomalies({ limit: 1 }),
+    ])
+      .then(async ([healthRes, modelRes, obsRes, liveRes, anomRes]) => {
+        const fromList = obsRes.items.find((row) => row.station_id.startsWith("LIVE_")) ?? null;
+        const latestObs = liveRes.items[0] ?? fromList ?? obsRes.items[0] ?? null;
         const activeStation = latestObs?.station_id ?? anomRes.items[0]?.station_id ?? "—";
         setStatus(healthRes.status);
         setModel(modelRes);
@@ -74,19 +83,19 @@ export function OverviewPage() {
         </article>
       </div>
       {latest ? (
-        <article className="panel">
-          <h3>Latest observation · {formatTime(latest.timestamp)}</h3>
+        <section>
+          <h3 className="section-title">Latest observation · {formatTime(latest.timestamp)}</h3>
           <ReadingStrip
             temperature={latest.temperature_c}
             pressure={latest.pressure_hpa}
             humidity={latest.humidity_pct}
           />
-        </article>
+        </section>
       ) : (
         <article className="panel">
           <h3>Latest observation</h3>
           <p className="muted">
-            No observations yet. Start a replay, or run <code>python scripts/poll_openweather.py</code>.
+            No observations yet. Fetch live weather from Live Monitor, or start a replay.
           </p>
         </article>
       )}

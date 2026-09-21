@@ -10,12 +10,12 @@ interface Props {
 export function PageHeader({ eyebrow, title, lead, children }: Props) {
   return (
     <header className="page-head">
-      <div>
-        <p className="eyebrow">{eyebrow}</p>
+      <p className="eyebrow">{eyebrow}</p>
+      <div className="page-head-row">
         <h2>{title}</h2>
-        {lead ? <p className="lead">{lead}</p> : null}
+        {children}
       </div>
-      {children}
+      {lead ? <p className="lead">{lead}</p> : null}
     </header>
   );
 }

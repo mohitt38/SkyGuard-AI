@@ -29,6 +29,8 @@ export function anomalyTitle(type: string | null | undefined): string {
       return "Physical inconsistency";
     case "MULTIVARIATE_ANOMALY":
       return "Multivariate anomaly";
+    case "SPATIAL_INCONSISTENCY":
+      return "Spatial inconsistency";
     default:
       return type ?? "Anomaly";
   }
@@ -37,7 +39,7 @@ export function anomalyTitle(type: string | null | undefined): string {
 export function evidenceFlags(evidence: Record<string, unknown> | undefined): string[] {
   if (!evidence) return [];
   const flags: string[] = [];
-  for (const name of ["rule", "statistical", "physical", "multivariate", "ml"] as const) {
+  for (const name of ["rule", "statistical", "physical", "multivariate", "spatial", "seasonal", "ml"] as const) {
     const layer = evidence[name];
     if (layer && typeof layer === "object" && "fired" in layer && (layer as { fired: boolean }).fired) {
       flags.push(`${name} detector triggered`);

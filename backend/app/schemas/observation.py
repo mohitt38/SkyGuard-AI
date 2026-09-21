@@ -17,6 +17,11 @@ class ObservationCreate(BaseModel):
     humidity_pct: float | None = None
 
 
+class LiveWeatherRequest(BaseModel):
+    latitude: float | None = Field(default=None, ge=-90, le=90)
+    longitude: float | None = Field(default=None, ge=-180, le=180)
+
+
 class ObservationOut(BaseModel):
     id: int
     station_id: str

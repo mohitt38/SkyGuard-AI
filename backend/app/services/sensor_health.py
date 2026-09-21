@@ -134,4 +134,19 @@ def health_for_station(db: Session, station_id: str, window_end: datetime) -> He
     anomalies = list(
         db.scalars(select(AnomalyEvent).where(AnomalyEvent.station_id == station_id)).all()
     )
-    return compute_health(observations, anomalies, window_end)
+    computed = compute_health(observations, anomalies, window_end)
+    previous = list(
+        db.scalars(
+            select(SensorHealthSnapshot)
+            .where(SensorHealthSnapshot.station_id == station_id)
+            .order_by(SensorHealthSnapshot.id.desc())
+            .limit(4)
+        ).all()
+    )
+    if len(previous) >= 2:
+        older = previous[-1].health_score
+        if computed.health_score <= older - 5:
+            computed.trend = Trend.WORSENING
+            extra = "Health score declined across recent snapshots (analytical only, not a failure date)."
+            computed.warning = f"{computed.warning} {extra}".strip() if computed.warning else extra
+    return computed

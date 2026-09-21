@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from datetime import datetime
+from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -76,7 +77,13 @@ def _anomaly_out(event: AnomalyEvent, observation: Observation) -> AnomalyEventO
     )
 
 
-def ingest_observation(db: Session, payload: ObservationCreate, *, use_future: bool = False) -> IngestResponse:
+def ingest_observation(
+    db: Session,
+    payload: ObservationCreate,
+    *,
+    use_future: bool = False,
+    context: dict[str, Any] | None = None,
+) -> IngestResponse:
     existing = db.scalar(
         select(Observation).where(
             Observation.station_id == payload.station_id,
@@ -103,7 +110,12 @@ def ingest_observation(db: Session, payload: ObservationCreate, *, use_future: b
 
     past = _history_before(db, payload.station_id, payload.timestamp)
     future_rows = _history_after(db, payload.station_id, payload.timestamp) if use_future else []
-    result = detect_observation(payload, _to_history(past), _to_history(future_rows) if use_future else None)
+    result = detect_observation(
+        payload,
+        _to_history(past),
+        _to_history(future_rows) if use_future else None,
+        context=context,
+    )
 
     anomaly_out = None
     if result.is_anomaly and result.anomaly_type:

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 
+import { PageHeader } from "../components/PageHeader";
 import { api } from "../services/api";
 import type { SensorHealth } from "../types/api";
 import { formatNumber, formatTime } from "../utils/format";
@@ -26,12 +27,13 @@ export function SensorHealthPage() {
 
   return (
     <section>
-      <h2>Sensor Health</h2>
-      <p className="lead">
-        Analytical indicator only. A low score is not proof of hardware damage.
-      </p>
+      <PageHeader
+        eyebrow="Reliability"
+        title="Sensor Health"
+        lead="Analytical indicator only. A low score is not proof of hardware damage."
+      />
       <form
-        className="filters"
+        className="toolbar"
         onSubmit={(event) => {
           event.preventDefault();
           setError(null);
@@ -49,7 +51,12 @@ export function SensorHealthPage() {
         <div className="grid-4">
           <article className="stat">
             <h3>Health score</h3>
-            <p>{health.health_score}/100</p>
+            <div className="score-block">
+              <div className="score-ring" style={{ ["--score" as string]: health.health_score }}>
+                <strong>{health.health_score}</strong>
+              </div>
+              <p>/100</p>
+            </div>
           </article>
           <article className="stat">
             <h3>Anomaly rate</h3>

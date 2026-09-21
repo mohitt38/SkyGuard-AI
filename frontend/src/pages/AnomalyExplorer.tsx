@@ -1,9 +1,17 @@
 import { useEffect, useState } from "react";
 
 import { AnomalyCard } from "../components/AnomalyCard";
+import { PageHeader } from "../components/PageHeader";
+import { StatusPill } from "../components/StatusPill";
 import { api } from "../services/api";
 import type { AnomalyEvent } from "../types/api";
 import { formatConfidence, formatTime } from "../utils/format";
+
+function severityTone(severity: string): "ok" | "warn" | "danger" | "info" {
+  if (severity === "CRITICAL" || severity === "HIGH") return "danger";
+  if (severity === "MEDIUM") return "warn";
+  return "info";
+}
 
 export function AnomalyExplorerPage() {
   const [items, setItems] = useState<AnomalyEvent[]>([]);
@@ -37,9 +45,13 @@ export function AnomalyExplorerPage() {
 
   return (
     <section>
-      <h2>Anomaly Explorer</h2>
+      <PageHeader
+        eyebrow="Events"
+        title="Anomaly Explorer"
+        lead="Filter stored alerts by station, type, severity, and confidence."
+      />
       <form
-        className="filters"
+        className="toolbar"
         onSubmit={(event) => {
           event.preventDefault();
           load();
@@ -79,26 +91,30 @@ export function AnomalyExplorerPage() {
       </form>
       {error && <p className="error">{error}</p>}
       <p className="muted">{total} matching events</p>
-      <table className="table">
-        <thead>
-          <tr>
-            <th>Time</th>
-            <th>Type</th>
-            <th>Severity</th>
-            <th>Confidence</th>
-          </tr>
-        </thead>
-        <tbody>
-          {items.map((item) => (
-            <tr key={item.id}>
-              <td>{formatTime(item.timestamp)}</td>
-              <td>{item.anomaly_type}</td>
-              <td>{item.severity}</td>
-              <td>{formatConfidence(item.confidence_score)}</td>
+      <div className="table-wrap">
+        <table className="table">
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Type</th>
+              <th>Severity</th>
+              <th>Confidence</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {items.map((item) => (
+              <tr key={item.id}>
+                <td>{formatTime(item.timestamp)}</td>
+                <td>{item.anomaly_type}</td>
+                <td>
+                  <StatusPill label={item.severity} tone={severityTone(item.severity)} />
+                </td>
+                <td>{formatConfidence(item.confidence_score)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       {items[0] && <AnomalyCard anomaly={items[0]} />}
     </section>
   );

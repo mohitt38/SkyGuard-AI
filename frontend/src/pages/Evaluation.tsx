@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 
+import { PageHeader } from "../components/PageHeader";
 import { api } from "../services/api";
 import type { EvaluationSummary } from "../types/api";
 
@@ -21,18 +22,18 @@ export function EvaluationPage() {
   if (error) {
     return (
       <section>
-        <h2>Evaluation</h2>
-        <p className="muted">
-          No measured metrics are shown until evaluation has been run. {error}
-        </p>
+        <PageHeader
+          eyebrow="Hold-out"
+          title="Evaluation"
+          lead={`No measured metrics are shown until evaluation has been run. ${error}`}
+        />
       </section>
     );
   }
   if (!data) {
     return (
       <section>
-        <h2>Evaluation</h2>
-        <p>Loading…</p>
+        <PageHeader eyebrow="Hold-out" title="Evaluation" lead="Loading…" />
       </section>
     );
   }
@@ -45,14 +46,12 @@ export function EvaluationPage() {
 
   return (
     <section>
-      <h2>Evaluation</h2>
-      <p className="lead">
-        Values below were written by <code>python scripts/evaluate.py</code> on labelled synthetic
-        injections. They are not official IMD accuracy figures. Headline row-level metrics use the
-        detectable window: frozen prefix rows that cannot yet meet <code>frozen_min_steps</code> are
-        excluded from false negatives. Injection labels are not rewritten.
-      </p>
-      <ul className="muted">
+      <PageHeader
+        eyebrow="Hold-out"
+        title="Evaluation"
+        lead="Metrics below come from the latest evaluation run on the labelled hold-out series. Headline row-level scores use the detectable window: frozen prefix rows that cannot yet meet frozen_min_steps are excluded from false negatives. Ground-truth labels are not rewritten."
+      />
+      <ul className="note-list">
         <li>Dataset: {data.dataset_id}</li>
         <li>Seed: {data.seed}</li>
         <li>Model version: {data.model_version ?? "not recorded"}</li>
@@ -98,30 +97,32 @@ export function EvaluationPage() {
           <p>{String(correction.rmse ?? "—")}</p>
         </article>
       </div>
-      <h3>Per-anomaly-type</h3>
-      <table className="table">
-        <thead>
-          <tr>
-            <th>Type</th>
-            <th>Precision</th>
-            <th>Recall</th>
-            <th>F1</th>
-          </tr>
-        </thead>
-        <tbody>
-          {Object.entries(perType).map(([name, value]) => {
-            const row = asRecord(value);
-            return (
-              <tr key={name}>
-                <td>{name}</td>
-                <td>{String(row.precision ?? "—")}</td>
-                <td>{String(row.recall ?? "—")}</td>
-                <td>{String(row.f1 ?? "—")}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+      <article className="table-wrap">
+        <h3>Per-anomaly-type</h3>
+        <table className="table">
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>Precision</th>
+              <th>Recall</th>
+              <th>F1</th>
+            </tr>
+          </thead>
+          <tbody>
+            {Object.entries(perType).map(([name, value]) => {
+              const row = asRecord(value);
+              return (
+                <tr key={name}>
+                  <td>{name}</td>
+                  <td>{String(row.precision ?? "—")}</td>
+                  <td>{String(row.recall ?? "—")}</td>
+                  <td>{String(row.f1 ?? "—")}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </article>
       {data.notes.map((note) => (
         <p key={note} className="muted">
           {note}

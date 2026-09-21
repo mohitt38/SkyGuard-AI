@@ -15,6 +15,7 @@ export function App() {
         <Route index element={<OverviewPage />} />
         <Route path="live" element={<LiveMonitorPage />} />
         <Route path="anomalies" element={<AnomalyExplorerPage />} />
+        <Route path="sensor-health" element={<SensorHealthPage />} />
         <Route path="health" element={<SensorHealthPage />} />
         <Route path="evaluation" element={<EvaluationPage />} />
         <Route path="about" element={<AboutPage />} />

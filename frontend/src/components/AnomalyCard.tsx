@@ -15,7 +15,7 @@ interface Props {
 export function AnomalyCard({ anomaly }: Props) {
   const evidence = evidenceFlags(anomaly.detector_evidence);
   return (
-    <article className="anomaly-card" data-testid="anomaly-card">
+    <article className="anomaly-card" data-testid="anomaly-card" data-severity={anomaly.severity}>
       <header>
         <h3>Anomaly: {anomalyTitle(anomaly.anomaly_type)}</h3>
         <StatusPill label={anomaly.severity} tone={severityTone(anomaly.severity)} />
@@ -23,7 +23,15 @@ export function AnomalyCard({ anomaly }: Props) {
       <dl>
         <div>
           <dt>Confidence</dt>
-          <dd>{formatConfidence(anomaly.confidence_score)} Anomaly Confidence Score</dd>
+          <dd>
+            {formatConfidence(anomaly.confidence_score)} Anomaly Confidence Score
+            <div className="confidence-track">
+              <div
+                className="confidence-fill"
+                style={{ width: `${Math.max(0, Math.min(100, anomaly.confidence_score ?? 0))}%` }}
+              />
+            </div>
+          </dd>
         </div>
         <div>
           <dt>Observation</dt>

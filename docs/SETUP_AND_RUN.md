@@ -41,7 +41,8 @@ Linux/macOS:
 cp .env.example .env
 ```
 
-Default values work for local demo. No API keys are required.
+Default values work for the sample replay. For optional city weather, paste
+`OPENWEATHER_API_KEY` into `.env` (never commit that file).
 
 ---
 
@@ -182,6 +183,25 @@ Windows without curl: use the dashboard button or:
 ```bat
 python -c "import urllib.request; urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:8000/api/v1/replay/start', method='POST'))"
 ```
+
+---
+
+## 12b. Optional live city weather (OpenWeatherMap)
+
+Software only — no Arduino. This is city/grid weather, not a physical AWS.
+
+1. Create a free key at https://openweathermap.org/api (Current Weather).
+2. Put it in the repo-root `.env` as `OPENWEATHER_API_KEY=...` (file is gitignored).
+3. Backend must already be running on port 8000.
+4. From the repository root, venv active:
+
+```bat
+python scripts/poll_openweather.py --once
+python scripts/poll_openweather.py
+```
+
+Default city is Delhi (`LIVE_DELHI`). Do **not** click Start replay while this is running.
+A new key can take up to 2 hours to activate.
 
 ---
 

@@ -11,6 +11,8 @@ import {
 } from "recharts";
 
 import { AnomalyCard } from "../components/AnomalyCard";
+import { PageHeader } from "../components/PageHeader";
+import { ReadingStrip } from "../components/ReadingStrip";
 import { StatusPill } from "../components/StatusPill";
 import { useStream } from "../hooks/useStream";
 import { api } from "../services/api";
@@ -21,10 +23,11 @@ export function LiveMonitorPage() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
+  const focusStation = stream.last?.observation.station_id ?? "AWS_001";
   const chartData = useMemo(
     () =>
       stream.events
-        .filter((event) => event.observation.station_id === "AWS_001")
+        .filter((event) => event.observation.station_id === focusStation)
         .map((event) => ({
           time: new Date(event.observation.timestamp).toLocaleTimeString(),
           temperature: event.observation.temperature_c,
@@ -32,7 +35,7 @@ export function LiveMonitorPage() {
           humidity: event.observation.humidity_pct,
           anomaly: event.anomaly ? event.observation.temperature_c : null,
         })),
-    [stream.events],
+    [stream.events, focusStation],
   );
 
   async function startReplay(reset: boolean) {
@@ -54,39 +57,58 @@ export function LiveMonitorPage() {
 
   return (
     <section>
-      <h2>Live Monitor</h2>
+      <PageHeader
+        eyebrow="Stream"
+        title="Live Monitor"
+        lead={`Replay plays the sample file. For city weather, keep replay stopped and run python scripts/poll_openweather.py — station ${focusStation}.`}
+      />
       <div className="banner">
+        <span className={stream.connected ? "live-dot" : "live-dot down"} />
         <strong>{stream.mode}</strong>
-        <StatusPill label={stream.connected ? "WebSocket connected" : "WebSocket down"} tone={stream.connected ? "ok" : "warn"} />
-      </div>
-      <div className="actions">
-        <button type="button" disabled={busy} onClick={() => startReplay(true)}>
-          Start replay
-        </button>
-        <button type="button" className="secondary" disabled={busy} onClick={() => api.stopReplay()}>
-          Stop replay
-        </button>
+        <StatusPill
+          label={stream.connected ? "WebSocket connected" : "WebSocket down"}
+          tone={stream.connected ? "ok" : "warn"}
+        />
+        <div className="actions" style={{ margin: 0 }}>
+          <button type="button" disabled={busy} onClick={() => startReplay(true)}>
+            Start replay
+          </button>
+          <button type="button" className="secondary" disabled={busy} onClick={() => api.stopReplay()}>
+            Stop replay
+          </button>
+        </div>
       </div>
       {message && <p className="muted">{message}</p>}
-      {stream.last && (
-        <p>
-          Latest {stream.last.observation.station_id} @ {formatTime(stream.last.observation.timestamp)}:{" "}
-          {formatNumber(stream.last.observation.temperature_c)}°C · processed in{" "}
-          {formatNumber(stream.last.processing_ms, 2)} ms
-        </p>
+      {stream.last ? (
+        <>
+          <p className="muted">
+            Latest {stream.last.observation.station_id} @ {formatTime(stream.last.observation.timestamp)} · processed
+            in {formatNumber(stream.last.processing_ms, 2)} ms
+          </p>
+          <ReadingStrip
+            temperature={stream.last.observation.temperature_c}
+            pressure={stream.last.observation.pressure_hpa}
+            humidity={stream.last.observation.humidity_pct}
+          />
+        </>
+      ) : (
+        <article className="panel">
+          <h3>Waiting for stream</h3>
+          <p className="muted">Start a replay, or post a live observation. Charts appear as rows arrive.</p>
+        </article>
       )}
       <div className="chart-wrap">
         <h3>Temperature / humidity</h3>
         <ResponsiveContainer width="100%" height={280}>
           <LineChart data={chartData}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#243049" />
-            <XAxis dataKey="time" stroke="#8b9bb4" minTickGap={24} />
-            <YAxis stroke="#8b9bb4" />
+            <CartesianGrid strokeDasharray="3 3" stroke="#d5e2ee" />
+            <XAxis dataKey="time" stroke="#5d7086" minTickGap={24} />
+            <YAxis stroke="#5d7086" />
             <Tooltip />
             <Legend />
-            <Line type="monotone" dataKey="temperature" stroke="#3d9cf0" dot={false} name="Temperature °C" />
-            <Line type="monotone" dataKey="humidity" stroke="#4ade80" dot={false} name="Humidity %" />
-            <Line type="monotone" dataKey="anomaly" stroke="#f07178" name="Anomaly marker" dot={{ r: 4 }} />
+            <Line type="monotone" dataKey="temperature" stroke="#0b6bcb" strokeWidth={2} dot={false} name="Temperature °C" />
+            <Line type="monotone" dataKey="humidity" stroke="#0f8a7a" strokeWidth={2} dot={false} name="Humidity %" />
+            <Line type="monotone" dataKey="anomaly" stroke="#c42b38" strokeWidth={2} name="Anomaly marker" dot={{ r: 4 }} />
           </LineChart>
         </ResponsiveContainer>
       </div>
@@ -94,11 +116,11 @@ export function LiveMonitorPage() {
         <h3>Pressure</h3>
         <ResponsiveContainer width="100%" height={220}>
           <LineChart data={chartData}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#243049" />
-            <XAxis dataKey="time" stroke="#8b9bb4" minTickGap={24} />
-            <YAxis stroke="#8b9bb4" domain={["auto", "auto"]} />
+            <CartesianGrid strokeDasharray="3 3" stroke="#d5e2ee" />
+            <XAxis dataKey="time" stroke="#5d7086" minTickGap={24} />
+            <YAxis stroke="#5d7086" domain={["auto", "auto"]} />
             <Tooltip />
-            <Line type="monotone" dataKey="pressure" stroke="#f0b429" dot={false} name="Pressure hPa" />
+            <Line type="monotone" dataKey="pressure" stroke="#c47a00" strokeWidth={2} dot={false} name="Pressure hPa" />
           </LineChart>
         </ResponsiveContainer>
       </div>

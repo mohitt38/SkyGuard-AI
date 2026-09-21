@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 
 import { AnomalyCard } from "../components/AnomalyCard";
+import { PageHeader } from "../components/PageHeader";
+import { ReadingStrip } from "../components/ReadingStrip";
 import { StatusPill } from "../components/StatusPill";
 import { api } from "../services/api";
 import type { AnomalyEvent, ModelInfo, Observation, SensorHealth } from "../types/api";
-import { formatNumber, formatTime } from "../utils/format";
-
-const STATION = "AWS_001";
+import { formatTime } from "../utils/format";
 
 export function OverviewPage() {
   const [status, setStatus] = useState<string>("checking");
@@ -14,24 +14,25 @@ export function OverviewPage() {
   const [latest, setLatest] = useState<Observation | null>(null);
   const [health, setHealth] = useState<SensorHealth | null>(null);
   const [anomaly, setAnomaly] = useState<AnomalyEvent | null>(null);
+  const [station, setStation] = useState<string>("—");
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    Promise.all([
-      api.health(),
-      api.modelInfo(),
-      api.observations(STATION),
-      api.anomalies({ station_id: STATION, limit: 1 }),
-    ])
+    Promise.all([api.health(), api.modelInfo(), api.observations(), api.anomalies({ limit: 1 })])
       .then(async ([healthRes, modelRes, obsRes, anomRes]) => {
+        const latestObs = obsRes.items[0] ?? null;
+        const activeStation = latestObs?.station_id ?? anomRes.items[0]?.station_id ?? "—";
         setStatus(healthRes.status);
         setModel(modelRes);
-        setLatest(obsRes.items[0] ?? null);
+        setLatest(latestObs);
         setAnomaly(anomRes.items[0] ?? null);
-        try {
-          setHealth(await api.healthFor(STATION));
-        } catch {
-          setHealth(null);
+        setStation(activeStation);
+        if (activeStation !== "—") {
+          try {
+            setHealth(await api.healthFor(activeStation));
+          } catch {
+            setHealth(null);
+          }
         }
       })
       .catch((err: Error) => setError(err.message));
@@ -39,11 +40,11 @@ export function OverviewPage() {
 
   return (
     <section>
-      <h2>Overview</h2>
-      <p className="lead">
-        Local monitor for Automatic Weather Station temperature, pressure, and humidity. Hardware is
-        not connected.
-      </p>
+      <PageHeader
+        eyebrow="Operations"
+        title="Overview"
+        lead="Station overview for temperature, atmospheric pressure, and relative humidity — live status, latest observation, and the most recent alert."
+      />
       {error && <p className="error">{error}</p>}
       <div className="grid-4">
         <article className="stat">
@@ -52,8 +53,8 @@ export function OverviewPage() {
         </article>
         <article className="stat">
           <h3>Active station</h3>
-          <p>{STATION}</p>
-          <p className="muted">Synthetic demo ID</p>
+          <p>{station}</p>
+          <p className="muted">Latest ingest</p>
         </article>
         <article className="stat">
           <h3>Isolation Forest</h3>
@@ -64,27 +65,37 @@ export function OverviewPage() {
         </article>
         <article className="stat">
           <h3>Sensor health</h3>
-          <p>{health ? `${health.health_score}/100` : "—"}</p>
-          <p className="muted">{health?.trend ?? "no snapshot yet"}</p>
+          <div className="score-block">
+            <div className="score-ring" style={{ ["--score" as string]: health?.health_score ?? 0 }}>
+              <strong>{health ? health.health_score : "—"}</strong>
+            </div>
+            <p className="muted">{health?.trend ?? "no snapshot yet"}</p>
+          </div>
         </article>
       </div>
-      <article className="panel">
-        <h3>Latest observation</h3>
-        {latest ? (
-          <p>
-            {formatTime(latest.timestamp)} · {formatNumber(latest.temperature_c)}°C ·{" "}
-            {formatNumber(latest.pressure_hpa)} hPa · {formatNumber(latest.humidity_pct)}%
+      {latest ? (
+        <article className="panel">
+          <h3>Latest observation · {formatTime(latest.timestamp)}</h3>
+          <ReadingStrip
+            temperature={latest.temperature_c}
+            pressure={latest.pressure_hpa}
+            humidity={latest.humidity_pct}
+          />
+        </article>
+      ) : (
+        <article className="panel">
+          <h3>Latest observation</h3>
+          <p className="muted">
+            No observations yet. Start a replay, or run <code>python scripts/poll_openweather.py</code>.
           </p>
-        ) : (
-          <p className="muted">No observations in the database yet. Start a replay from Live Monitor.</p>
-        )}
-      </article>
+        </article>
+      )}
       {anomaly ? (
         <AnomalyCard anomaly={anomaly} />
       ) : (
         <article className="panel">
           <h3>Current anomaly status</h3>
-          <p>No stored anomaly for {STATION}.</p>
+          <p>No stored anomaly yet.</p>
         </article>
       )}
     </section>

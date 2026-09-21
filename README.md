@@ -2,10 +2,6 @@
 
 AI/ML-Based Intelligent Anomaly Detection for Automatic Weather Stations (AWS)
 
-Ministry of Earth Sciences (MoES) · India Meteorological Department  
-Category: Software · Theme: Disaster Management
-
-Repository: https://github.com/mohitt38/SkyGuard-AI
 
 ---
 

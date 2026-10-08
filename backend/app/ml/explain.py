@@ -5,7 +5,6 @@ from __future__ import annotations
 from typing import Any
 
 import numpy as np
-from sklearn.ensemble import IsolationForest
 
 from app.core.logging import get_logger
 from app.ml.features import FEATURE_NAMES
@@ -13,7 +12,7 @@ from app.ml.features import FEATURE_NAMES
 log = get_logger(__name__)
 
 
-def _shap_contributions(model: IsolationForest, x: np.ndarray) -> list[dict[str, Any]] | None:
+def _shap_contributions(model: object, x: np.ndarray) -> list[dict[str, Any]] | None:
     try:
         import shap  # type: ignore
     except Exception:
@@ -63,7 +62,7 @@ def _pack(values: np.ndarray) -> list[dict[str, Any]]:
 
 
 def explain_features(
-    model: IsolationForest,
+    model: object,
     x: np.ndarray,
     train_median: np.ndarray | None = None,
 ) -> tuple[list[dict[str, Any]], str]:

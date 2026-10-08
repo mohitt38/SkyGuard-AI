@@ -18,17 +18,27 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       ...(init?.headers ?? {}),
     },
   });
-  if (!response.ok) {
-    let detail = response.statusText;
+  const text = await response.text();
+  const looksLikeHtml = /^\s*</.test(text);
+  if (looksLikeHtml) {
+    throw new Error("API is not connected. The site received a web page instead of data.");
+  }
+  let parsed: unknown = null;
+  if (text) {
     try {
-      const body = (await response.json()) as { detail?: string };
-      if (body.detail) detail = body.detail;
+      parsed = JSON.parse(text);
     } catch {
-      /* keep status text */
+      throw new Error(text.slice(0, 180) || response.statusText);
     }
+  }
+  if (!response.ok) {
+    const detail =
+      parsed && typeof parsed === "object" && "detail" in parsed
+        ? String((parsed as { detail?: string }).detail)
+        : response.statusText;
     throw new Error(detail);
   }
-  return (await response.json()) as T;
+  return parsed as T;
 }
 
 export const api = {

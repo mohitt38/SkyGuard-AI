@@ -22,7 +22,10 @@ log = get_logger(__name__)
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     setup_logging()
-    ensure_dir(project_root() / "artifacts")
+    try:
+        ensure_dir(project_root() / "artifacts")
+    except OSError:
+        log.warning("artifacts is not writable; SQLite will use SKYGUARD_DATABASE_URL or /tmp")
     init_db()
     loaded = load_model()
     log.info("SkyGuard AI started (model_loaded=%s)", loaded is not None)

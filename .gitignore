@@ -29,6 +29,9 @@ frontend/dist/
 frontend/.vite/
 *.tsbuildinfo
 
+# Vercel CLI link (keep deploys local)
+.vercel/
+
 # OS / editor
 Thumbs.db
 .DS_Store

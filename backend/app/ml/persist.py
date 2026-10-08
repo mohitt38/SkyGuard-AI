@@ -8,9 +8,6 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-import joblib
-from sklearn.ensemble import IsolationForest
-
 from app.core.config import get_skyguard_config, resolve_path
 from app.core.logging import get_logger
 from app.core.paths import ensure_dir
@@ -21,7 +18,7 @@ log = get_logger(__name__)
 
 @dataclass
 class LoadedModel:
-    estimator: IsolationForest
+    estimator: object
     metadata: dict[str, Any]
     path: Path
 
@@ -31,11 +28,17 @@ _CACHE: LoadedModel | None = None
 
 def model_paths() -> tuple[Path, Path]:
     cfg = get_skyguard_config()
-    directory = ensure_dir(resolve_path(cfg.paths.model_dir))
+    directory = resolve_path(cfg.paths.model_dir)
+    try:
+        ensure_dir(directory)
+    except OSError:
+        pass
     return directory / "isolation_forest.joblib", directory / "metadata.json"
 
 
-def save_model(estimator: IsolationForest, metadata: dict[str, Any]) -> tuple[Path, Path]:
+def save_model(estimator: object, metadata: dict[str, Any]) -> tuple[Path, Path]:
+    import joblib
+
     model_path, meta_path = model_paths()
     joblib.dump(estimator, model_path)
     payload = {
@@ -57,6 +60,13 @@ def load_model(force: bool = False) -> LoadedModel | None:
     model_path, meta_path = model_paths()
     if not model_path.exists():
         log.info("No Isolation Forest artifact at %s", model_path)
+        _CACHE = None
+        return None
+    try:
+        import joblib
+        from sklearn.ensemble import IsolationForest  # noqa: F401
+    except ImportError:
+        log.info("sklearn/joblib not installed; Isolation Forest skipped")
         _CACHE = None
         return None
     try:

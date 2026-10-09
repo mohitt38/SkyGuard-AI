@@ -17,8 +17,7 @@ os.environ.setdefault(
     ",".join(
         [
             "https://skyguardai-live.vercel.app",
-            "https://skyguard-ai-orcin-five.vercel.app",
-            "https://skyguard-ai-mohit-personal1.vercel.app",
+            "https://skyguardai-live-mohit-personal1.vercel.app",
             "http://localhost:5173",
             "http://127.0.0.1:5173",
         ]

@@ -64,7 +64,7 @@ export function AnomalyCard({ anomaly }: Props) {
             {formatNumber(anomaly.suggested_humidity)}%
             <div className="muted">
               Status: Estimated correction
-              {anomaly.correction_method ? ` ({anomaly.correction_method})` : ""}
+              {anomaly.correction_method ? ` (${anomaly.correction_method})` : ""}
             </div>
           </dd>
         </div>

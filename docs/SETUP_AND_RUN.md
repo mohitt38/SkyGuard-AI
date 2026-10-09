@@ -291,3 +291,15 @@ npm run dev
 - No ESP32 pairing.
 - No official IMD live feed.
 - Replay is simulated, even when it looks “live”.
+
+---
+
+## 18. Public site (Vercel)
+
+Live demo: https://skyguard-ai-orcin-five.vercel.app
+
+The repo root is the Vercel project. `api/index.py` serves FastAPI. `vercel.json` rewrites `/health` and `/api/v1/*` to that function, then SPA routes to `index.html`. Desktop and phone layouts are both in the UI.
+
+Set `OPENWEATHER_API_KEY` only in the Vercel project secrets (and in a local gitignored `.env`). Never commit it.
+
+Honest limits on this host: SQLite under `/tmp` can reset; Isolation Forest is often not loaded; WebSocket streaming is not reliable. For a viva, keep a laptop localhost backup.

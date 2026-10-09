@@ -11,6 +11,7 @@ export function readLiveStation(): string | null {
 export function writeLiveStation(stationId: string) {
   try {
     localStorage.setItem(LIVE_STATION_KEY, stationId);
+    window.dispatchEvent(new Event("skyguard-session"));
   } catch {
     /* ignore */
   }

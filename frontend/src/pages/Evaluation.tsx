@@ -11,29 +11,38 @@ function asRecord(value: unknown): Record<string, unknown> {
 export function EvaluationPage() {
   const [data, setData] = useState<EvaluationSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     api
       .evaluation()
       .then(setData)
-      .catch((err: Error) => setError(err.message));
+      .catch((err: Error) => setError(err.message))
+      .finally(() => setLoading(false));
   }, []);
 
-  if (error) {
+  if (loading) {
     return (
       <section>
-        <PageHeader
-          eyebrow="Hold-out"
-          title="Evaluation"
-          lead={`No measured metrics are shown until evaluation has been run. ${error}`}
-        />
+        <PageHeader title="Evaluation" />
+        <article className="panel">
+          <p className="muted">Loading…</p>
+        </article>
       </section>
     );
   }
-  if (!data) {
+
+  if (error || !data) {
     return (
       <section>
-        <PageHeader eyebrow="Hold-out" title="Evaluation" lead="Loading…" />
+        <PageHeader title="Evaluation" />
+        <article className="panel">
+          <h3>Hold-out not run on this host</h3>
+          <p className="muted">
+            No measured metrics are shown until evaluation has been run locally. From the repo root, with the venv
+            active: <code>python scripts/evaluate.py</code>
+          </p>
+        </article>
       </section>
     );
   }
@@ -47,9 +56,8 @@ export function EvaluationPage() {
   return (
     <section>
       <PageHeader
-        eyebrow="Hold-out"
         title="Evaluation"
-        lead="Metrics below come from the latest evaluation run on the labelled hold-out series. Headline row-level scores use the detectable window: frozen prefix rows that cannot yet meet frozen_min_steps are excluded from false negatives. Ground-truth labels are not rewritten."
+        lead="Latest hold-out run on the labelled series. Frozen prefix rows that cannot yet meet frozen_min_steps are excluded from false negatives."
       />
       <ul className="note-list">
         <li>Dataset: {data.dataset_id}</li>

@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
 
+import { AlertBanner } from "../components/AlertBanner";
 import { AnomalyCard } from "../components/AnomalyCard";
 import { PageHeader } from "../components/PageHeader";
 import { ReadingStrip } from "../components/ReadingStrip";
-import { StatusPill } from "../components/StatusPill";
 import { api } from "../services/api";
 import type { AnomalyEvent, ModelInfo, Observation, SensorHealth } from "../types/api";
-import { formatTime } from "../utils/format";
+import { formatAge } from "../utils/format";
 import { readLiveStation } from "../utils/liveStation";
+import { stationDisplayName } from "../utils/station";
 
 export function OverviewPage() {
   const [status, setStatus] = useState<string>("checking");
@@ -49,28 +50,13 @@ export function OverviewPage() {
 
   return (
     <section>
-      <PageHeader
-        eyebrow="Operations"
-        title="Overview"
-        lead="Station overview for temperature, atmospheric pressure, and relative humidity — live status, latest observation, and the most recent alert."
-      />
+      <PageHeader title="Overview" lead="Latest T / P / RH, station health, and the most recent alert." />
       {error && <p className="error">{error}</p>}
-      <div className="grid-4">
+      <div className="grid-3">
         <article className="stat">
-          <h3>System</h3>
-          <StatusPill label={status === "ok" ? "API online" : status} tone={status === "ok" ? "ok" : "warn"} />
-        </article>
-        <article className="stat">
-          <h3>Active station</h3>
-          <p>{station}</p>
-          <p className="muted">Latest ingest</p>
-        </article>
-        <article className="stat">
-          <h3>Isolation Forest</h3>
-          <StatusPill
-            label={model?.loaded ? `loaded ${model.version ?? ""}` : "not trained"}
-            tone={model?.loaded ? "ok" : "warn"}
-          />
+          <h3>Station</h3>
+          <p>{stationDisplayName(station)}</p>
+          <p className="muted mono">{station}</p>
         </article>
         <article className="stat">
           <h3>Sensor health</h3>
@@ -78,35 +64,46 @@ export function OverviewPage() {
             <div className="score-ring" style={{ ["--score" as string]: health?.health_score ?? 0 }}>
               <strong>{health ? health.health_score : "—"}</strong>
             </div>
-            <p className="muted">{health?.trend ?? "no snapshot yet"}</p>
+            <p className="muted">{health?.trend ?? "No score this session"}</p>
           </div>
+        </article>
+        <article className="stat">
+          <h3>Last update</h3>
+          <p>{latest ? formatAge(latest.timestamp) : "—"}</p>
+          <p className="muted">{status === "ok" ? "API online" : status}</p>
         </article>
       </div>
       {latest ? (
         <section>
-          <h3 className="section-title">Latest observation · {formatTime(latest.timestamp)}</h3>
+          <h3 className="section-title">Current reading</h3>
           <ReadingStrip
             temperature={latest.temperature_c}
             pressure={latest.pressure_hpa}
             humidity={latest.humidity_pct}
+            stationId={latest.station_id}
+            timestamp={latest.timestamp}
           />
         </section>
       ) : (
         <article className="panel">
-          <h3>Latest observation</h3>
-          <p className="muted">
-            No observations yet. Fetch live weather from Live Monitor, or start a replay.
-          </p>
+          <h3>No observation in this session</h3>
+          <p className="muted">Fetch city weather or run a replay on Live Monitor.</p>
         </article>
       )}
       {anomaly ? (
-        <AnomalyCard anomaly={anomaly} />
+        <>
+          <AlertBanner anomaly={anomaly} />
+          <AnomalyCard anomaly={anomaly} />
+        </>
       ) : (
         <article className="panel">
-          <h3>Current anomaly status</h3>
-          <p>No stored anomaly yet.</p>
+          <h3>Alerts</h3>
+          <p className="muted">No stored alert. A healthy city feed is often empty here.</p>
         </article>
       )}
+      {model && !model.loaded ? (
+        <p className="muted footnote">Isolation Forest artifact is not loaded on this host. Rule and statistical layers still run.</p>
+      ) : null}
     </section>
   );
 }

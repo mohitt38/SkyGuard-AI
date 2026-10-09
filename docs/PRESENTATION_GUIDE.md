@@ -25,13 +25,17 @@ Add: the official problem allows historical, simulated, or streaming data and li
 
 ## D. 3-minute demo script
 
-1. About page: PS 26073, three variables, “synthetic sample.”
-2. Overview: station AWS_001, latest row, health.
-3. Start **Simulated Real-Time Stream**.
-4. When a spike appears, open the card: type, severity, confidence, reason with real numbers, suggested estimate.
-5. Anomaly Explorer: filter SPIKE / FROZEN_VALUE.
-6. One sentence on Isolation Forest + ensemble.
-7. Close with limitations: synthetic, no hardware, no IMD production claim.
+Public URL: https://skyguard-ai-orcin-five.vercel.app (or localhost:5173 / 5174). No SIH text on screen.
+
+1. Overview: three variables, API online, T/P/RH instruments. Isolation Forest footnote if not trained.
+2. Live Monitor → **Fetch live weather** (optional): healthy city feed, often no alert.
+3. Live Monitor → **Show sample fault**. Point at **Alert raised** (type, severity, score) above the charts. Say: demonstration row, not city weather.
+4. Walk the card: reason, detectors, suggested estimate. Raw 55.4°C is not overwritten.
+5. Anomaly Explorer: Apply, click the row.
+6. One sentence on Isolation Forest + ensemble (rules still run if the model is missing).
+7. Close: synthetic / public city API, not official IMD AWS, no ESP32.
+
+**Start replay** if you need frozen / missing / spike variety from the labelled file.
 
 ---
 
@@ -49,13 +53,13 @@ Use D, then:
 
 ## F. Recommended demo sequence
 
-1. Show normal sensor data  
-2. Start simulated real-time stream  
-3. Hit a labelled spike (replay file or POST a 55°C-class synthetic row)  
-4. Show anomaly alert  
-5. Show confidence  
-6. Show explanation  
-7. Show suggested corrected value  
+1. Show healthy city weather (optional) or empty session  
+2. Click **Show sample fault** (or Start replay)  
+3. Show **Alert raised**  
+4. Show T/P/RH 55.4 / 978 / 97  
+5. Show confidence and evidence  
+6. Show suggested estimate  
+7. Show Anomaly Explorer row  
 8. Show sensor-health trend  
 9. Show evaluation metrics **if measured**  
 10. Explain architecture  

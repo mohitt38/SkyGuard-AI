@@ -29,7 +29,6 @@ export function SensorHealthPage() {
   return (
     <section>
       <PageHeader
-        eyebrow="Reliability"
         title="Sensor Health"
         lead="Analytical indicator only. A low score is not proof of hardware damage."
       />

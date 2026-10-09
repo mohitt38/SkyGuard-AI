@@ -4,7 +4,11 @@ Team: **Mohit**, **Vandita**, **Sakina**
 
 Keep this light. No Jira-style process.
 
+**Public site:** https://skyguard-ai-orcin-five.vercel.app  
+**Handbook PDF:** `docs/SkyGuard_AI_Team_Handbook.pdf` (regenerate with `python scripts/_build_team_handbook_pdf.py`)  
 **Source of truth:** `docs/CONTEXT.md`
+
+Showcase an alert with **Show sample fault**, not Fetch live weather. Phone and desktop both work; hard-refresh after a deploy.
 
 ---
 
@@ -146,8 +150,8 @@ Record seed, config, model version, and the timestamped JSON path. Keep old eval
 
 **Vandita**
 
-- Page map and alert anatomy
-- Simulated vs real stream labelling
+- Page map, Alert raised banner, and alert anatomy
+- Simulated vs city weather vs sample fault labelling
 - How filters hit query params
 - Empty states when model/eval missing
 

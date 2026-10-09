@@ -31,7 +31,7 @@ describe("AnomalyCard", () => {
     expect(screen.getByText(/88\/100/)).toBeInTheDocument();
     expect(screen.getByText(/55.0°C/)).toBeInTheDocument();
     expect(screen.getByText(/25.6°C/)).toBeInTheDocument();
-    expect(screen.getByText(/Estimated correction/)).toBeInTheDocument();
+    expect(screen.getByText(/Estimated correction \(linear_interpolation\)/)).toBeInTheDocument();
     expect(screen.getByText(/rule detector triggered/)).toBeInTheDocument();
   });
 });

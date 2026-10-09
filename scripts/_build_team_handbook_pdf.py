@@ -321,7 +321,7 @@ def cover_footer(canvas, doc):
     canvas.rect(0, 28 * mm, A4[0], 2.2 * mm, fill=1, stroke=0)
     canvas.setFillColor(colors.white)
     canvas.setFont("Helvetica", 9)
-    canvas.drawCentredString(A4[0] / 2, 16 * mm, "Updated handbook  ·  Live weather + branded dashboard + v0.1.0 MVP")
+    canvas.drawCentredString(A4[0] / 2, 16 * mm, "Updated handbook  ·  Public Vercel site + ops UI + mobile + v0.1.0 MVP")
     canvas.setFont("Helvetica", 8)
     canvas.drawCentredString(A4[0] / 2, 10 * mm, "Give teammates this PDF, then the GitHub repo for the running code")
     canvas.restoreState()
@@ -411,6 +411,7 @@ def build() -> None:
         "23. Where to read more",
         "24. Live city weather (OpenWeather + location)",
         "25. Dashboard brand and layout (logo, light UI)",
+        "26. What changed for the public site (Vercel, mobile, showcase)",
     ]
     for item in toc:
         story.append(Paragraph(item, s["toc"]))
@@ -1621,7 +1622,7 @@ npm run dev
             ["Page", "What to show a teammate or judge"],
             [
                 ["Overview", "Latest observation (prefers the saved LIVE_ station), recent anomalies, sensor-health snapshot."],
-                ["Live Monitor", "Fetch live weather (browser location), Show sample fault, or Start replay. Charts show last 24 hours. Healthy city weather is often flat — that is expected."],
+                ["Live Monitor", "Fetch live weather (browser location), Show sample fault, or Start replay. After a fault, Alert raised appears above the charts. Healthy city weather is often flat — that is expected."],
                 ["Anomaly Explorer", "Defaults to the live station. Filter by type / severity / min confidence. Empty LIVE_ list is normal. Use All stations or the sample fault to see alerts."],
                 ["Sensor Health", "Route is /sensor-health (not /health — that URL is the API liveness JSON). Score, rates, trend. Analytical only."],
                 ["Evaluation", "Numbers from python scripts/evaluate.py only. Empty until that command is run."],
@@ -1638,7 +1639,7 @@ npm run dev
             [
                 "Start backend and frontend. Open Overview. Say: three variables only. The dashboard is a product UI — no SIH / PS 26073 text on screen.",
                 "Live Monitor → Fetch live weather. Allow location. Show LIVE_&lt;CITY&gt; T/P/RH. Say: public city API, not an IMD Automatic Weather Station. A flat chart is healthy weather.",
-                "Live Monitor → Show sample fault. Walk the 55 °C-class demonstration row (type, score, evidence). Say it is a demo row, not city weather.",
+                "Live Monitor → Show sample fault. Point at Alert raised (type, severity, score), then the evidence card. Say it is a demo row, not city weather.",
                 "Live Monitor → Start replay for the full labelled synthetic file if you need frozen / missing / spike variety.",
                 "Anomaly Explorer: live station may be empty. All stations shows DEMO_FAULT / replay alerts.",
                 "Sensor Health at /sensor-health: score and trend. Analytical only — not a failure date.",
@@ -2342,6 +2343,27 @@ npm run dev -- --host
             s,
         )
     )
+    story.append(Paragraph("22.6 What is live now (Oct 2026)", s["h2"]))
+    story.append(
+        Paragraph(
+            "The team public demo is one Vercel project, not Vercel-UI + Render-API. "
+            "The browser talks to FastAPI on the <b>same origin</b> so /health and /api/v1 return JSON, not the HTML app.",
+            s["body"],
+        )
+    )
+    story.append(
+        bullets(
+            [
+                "Public URL: https://skyguard-ai-orcin-five.vercel.app (also the mohit-personal1 alias).",
+                "Repo: https://github.com/mohitt38/SkyGuard-AI  ·  Vercel project root is the repo root (not frontend/).",
+                "Entry: api/index.py exports the FastAPI app. vercel.json rewrites /health and /api/v1/* to that function, then SPA routes to index.html.",
+                "OPENWEATHER_API_KEY is a Vercel secret (Production / Preview / Development). Never commit .env.",
+                "SQLite is sqlite:////tmp/skyguard.sqlite — rows can disappear after a cold start. Isolation Forest is usually not loaded (no sklearn artifact on this host). WebSocket live stream is not reliable on serverless.",
+                "Desktop and phone layouts are both supported. Hard-refresh if an old CSS cache still shows overlapping filters or a 40 px cropped logo.",
+            ],
+            s,
+        )
+    )
 
     # 24
     story.append(Paragraph("24. Live city weather (OpenWeather + location)", s["h1"]))
@@ -2442,14 +2464,16 @@ http://127.0.0.1:5173/live  →  Fetch live weather
     story.append(
         bullets(
             [
-                "Logo file: frontend/public/skyguard-logo.png — the team lockup (icon + SkyGuardAI + tagline), already transparent.",
-                "Header: large centered logo on the same light page background as the cards. No black plate.",
-                "Favicon uses the same file.",
-                "Primary nav: Overview, Live Monitor, Anomaly Explorer, Sensor Health, Evaluation, Methodology.",
-                "Sensor Health route is /sensor-health. /health is proxied to the backend liveness JSON.",
-                "Page headers share one PageHeader (eyebrow, title, lead). Toolbars align controls to one 40 px baseline.",
-                "Cards use a 4 / 3 / 3 column grid with equal heights. Filters on Anomaly Explorer are a six-cell grid.",
-                "Chips under the logo name the three variables: Temperature, Pressure, Relative humidity.",
+                "Logo file: frontend/public/skyguard-logo.png — full transparent lockup. Header uses a compact left lockup (about 92 px tall), not a poster-sized centered mark and not a 40 px crop.",
+                "Top bar: UTC clock, API online/offline, data-source badge (City weather / Sample fault / Replay / No data). Footer repeats honest lineage (public OpenWeather, demonstration row, or labelled replay).",
+                "Light sky wash + slow cloud / sun motion behind a wide white workspace (max about 1480 px). Prefer-reduced-motion turns the motion off.",
+                "Favicon uses the same logo file.",
+                "Primary nav: Overview, Live Monitor, Anomaly Explorer, Sensor Health, Evaluation, Methodology. On a phone the nav is one swipeable row; Live Monitor buttons stack full-width.",
+                "Sensor Health route is /sensor-health. /health is the API liveness JSON.",
+                "T/P/RH instrument strip shows a display name (Udaipur, not only LIVE_UDAIPUR), last-update age, and UTC time.",
+                "Anomaly Explorer filters are four fields, then Apply / All stations on the next row (no overlap). Click a table row to open evidence.",
+                "Isolation Forest is a footnote when not trained — not a hero tile. Evaluation empty state: hold-out not run on this host.",
+                "Do not put SIH / PS 26073 / “IMD official” on the dashboard.",
             ],
             s,
         )
@@ -2459,6 +2483,56 @@ http://127.0.0.1:5173/live  →  Fetch live weather
             "If a teammate replaces the logo, overwrite frontend/public/skyguard-logo.png with a transparent PNG "
             "and hard-refresh the browser. Do not put a black rectangle behind it.",
             s["body"],
+        )
+    )
+
+    story.append(Paragraph("26. What changed for the public site (Vercel, mobile, showcase)", s["h1"]))
+    story.append(
+        Paragraph(
+            "Share this section with Vandita and Sakina so they know what is already on main and on the live URL.",
+            s["body"],
+        )
+    )
+    story.append(
+        table(
+            ["Change", "What it means for a demo"],
+            [
+                [
+                    "Same-origin API on Vercel",
+                    "Overview no longer dies with Unexpected token '<' / doctype. /health is JSON.",
+                ],
+                [
+                    "OpenWeather key on Vercel",
+                    "Fetch live weather works on the public HTTPS URL. Key is a secret, not in git.",
+                ],
+                [
+                    "Phone layout",
+                    "Logo readable, nav swipeable, four Live buttons full-width, Apply not overlapping Min confidence.",
+                ],
+                [
+                    "Ops chrome + sky",
+                    "Looks like a weather desk, not a centered landing page. Still light theme.",
+                ],
+                [
+                    "Alert raised banner",
+                    "After Show sample fault, the detection strip sits above the charts. Then walk evidence.",
+                ],
+                [
+                    "Honest limits on Vercel",
+                    "SQLite can reset; Isolation Forest often not loaded; WebSocket may idle. Laptop demo is still the backup.",
+                ],
+            ],
+            s,
+            col_widths=[52 * mm, 122 * mm],
+        )
+    )
+    story.append(Spacer(1, 3 * mm))
+    story.append(
+        Paragraph(
+            "<b>Viva showcase (do this, in this order):</b> open the public URL on a laptop or phone → "
+            "Live Monitor → Show sample fault → point at Alert raised → Anomaly Explorer → Apply. "
+            "Say the 55.4 °C row is a demonstration, not city weather. Fetch live weather only to show a healthy city feed.",
+            s["callout"],
         )
     )
 

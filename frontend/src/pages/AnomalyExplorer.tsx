@@ -5,7 +5,8 @@ import { PageHeader } from "../components/PageHeader";
 import { StatusPill } from "../components/StatusPill";
 import { api } from "../services/api";
 import type { AnomalyEvent } from "../types/api";
-import { formatConfidence, formatTime } from "../utils/format";
+import { formatConfidence, formatTimeUtc } from "../utils/format";
+import { stationDisplayName } from "../utils/station";
 import { isLiveStation, readLiveStation } from "../utils/liveStation";
 
 function severityTone(severity: string): "ok" | "warn" | "danger" | "info" {
@@ -24,6 +25,7 @@ export function AnomalyExplorerPage() {
   const [minConfidence, setMinConfidence] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
+  const [selectedId, setSelectedId] = useState<number | null>(null);
 
   async function load(nextStation = station) {
     setError(null);
@@ -36,6 +38,10 @@ export function AnomalyExplorerPage() {
     });
     setItems(res.items);
     setTotal(res.total);
+    setSelectedId((current) => {
+      if (current && res.items.some((item) => item.id === current)) return current;
+      return res.items[0]?.id ?? null;
+    });
   }
 
   useEffect(() => {
@@ -76,15 +82,16 @@ export function AnomalyExplorerPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const selected = items.find((item) => item.id === selectedId) ?? items[0] ?? null;
+
   return (
     <section>
       <PageHeader
-        eyebrow="Events"
         title="Anomaly Explorer"
         lead={
           station
-            ? `Alerts for ${station}. City weather is often empty here because a healthy feed should not raise faults.`
-            : "Alerts for every stored station. Fetch live weather first to focus on your location."
+            ? `Events for ${stationDisplayName(station)}. A healthy city feed is often empty.`
+            : "Select a row for evidence. Fetch city weather first to focus on your location."
         }
       />
       <form
@@ -135,17 +142,19 @@ export function AnomalyExplorerPage() {
           Min confidence
           <input value={minConfidence} onChange={(e) => setMinConfidence(e.target.value)} />
         </label>
-        <button type="submit">Apply</button>
-        <button
-          type="button"
-          className="secondary"
-          onClick={() => {
-            setStation("");
-            void load("");
-          }}
-        >
-          All stations
-        </button>
+        <div className="filters-actions">
+          <button type="submit">Apply</button>
+          <button
+            type="button"
+            className="secondary"
+            onClick={() => {
+              setStation("");
+              void load("");
+            }}
+          >
+            All stations
+          </button>
+        </div>
       </form>
       {error && <p className="error">{error}</p>}
       {!ready ? (
@@ -169,9 +178,13 @@ export function AnomalyExplorerPage() {
           </thead>
           <tbody>
             {items.map((item) => (
-              <tr key={item.id}>
-                <td>{formatTime(item.timestamp)}</td>
-                <td>{item.station_id}</td>
+              <tr
+                key={item.id}
+                className={item.id === selectedId ? "active" : undefined}
+                onClick={() => setSelectedId(item.id)}
+              >
+                <td>{formatTimeUtc(item.timestamp)}</td>
+                <td>{stationDisplayName(item.station_id)}</td>
                 <td>{item.anomaly_type}</td>
                 <td>
                   <StatusPill label={item.severity} tone={severityTone(item.severity)} />
@@ -182,16 +195,16 @@ export function AnomalyExplorerPage() {
           </tbody>
         </table>
       </div>
-      {items[0] ? (
-        <AnomalyCard anomaly={items[0]} />
+      {selected ? (
+        <AnomalyCard anomaly={selected} />
       ) : (
         ready && (
           <article className="panel">
             <h3>No alerts for this filter</h3>
             <p className="muted">
               {isLiveStation(station)
-                ? `${station} is live city weather. A clean feed should not fill this list. Click Show sample fault on Live Monitor, or All stations to see DEMO_FAULT / replay alerts.`
-                : "Fetch live weather on Live Monitor, or Show sample fault to create a demonstration alert."}
+                ? `${stationDisplayName(station)} is city weather. A clean feed should not fill this list. Use Show sample fault or All stations.`
+                : "Fetch city weather, or show a sample fault to create a demonstration alert."}
             </p>
           </article>
         )

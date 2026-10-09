@@ -10,6 +10,7 @@ import {
   YAxis,
 } from "recharts";
 
+import { AlertBanner } from "../components/AlertBanner";
 import { AnomalyCard } from "../components/AnomalyCard";
 import { PageHeader } from "../components/PageHeader";
 import { ReadingStrip } from "../components/ReadingStrip";
@@ -17,7 +18,7 @@ import { StatusPill } from "../components/StatusPill";
 import { useStream } from "../hooks/useStream";
 import { api } from "../services/api";
 import type { IngestResponse, Observation } from "../types/api";
-import { formatNumber, formatTime } from "../utils/format";
+import { formatNumber } from "../utils/format";
 import { readLiveStation, writeLiveStation } from "../utils/liveStation";
 
 function currentPosition(): Promise<{ latitude: number; longitude: number }> {
@@ -170,18 +171,20 @@ export function LiveMonitorPage() {
   return (
     <section>
       <PageHeader
-        eyebrow="Stream"
         title="Live Monitor"
-        lead="Fetch live weather uses this browser’s current location (healthy city feed). Show sample fault posts one 55°C-class row so you can walk through detection. Start replay plays the full labelled file."
+        lead="City weather uses this browser’s location. Sample fault posts one demonstration row. Replay plays the labelled file."
       />
       <div className="toolbar toolbar-split">
         <div className="status-row">
           <span className={stream.connected ? "live-dot" : "live-dot down"} />
           <strong>{latestObs?.station_id?.startsWith("LIVE_") ? "City weather" : stream.mode}</strong>
           <StatusPill
-            label={stream.connected ? "WebSocket connected" : "WebSocket down"}
+            label={stream.connected ? "Stream connected" : "Stream idle"}
             tone={stream.connected ? "ok" : "warn"}
           />
+          {latest ? (
+            <span className="muted mono">{formatNumber(latest.processing_ms, 2)} ms</span>
+          ) : null}
         </div>
         <div className="actions">
           <button type="button" disabled={busy} onClick={() => void fetchLive()}>
@@ -200,21 +203,32 @@ export function LiveMonitorPage() {
       </div>
       {message && <p className="status-note muted">{message}</p>}
       {latestObs ? (
+        <ReadingStrip
+          temperature={latestObs.temperature_c}
+          pressure={latestObs.pressure_hpa}
+          humidity={latestObs.humidity_pct}
+          stationId={latestObs.station_id}
+          timestamp={latestObs.timestamp}
+        />
+      ) : (
+        <article className="panel">
+          <h3>No observation in this session</h3>
+          <p className="muted">Allow location, then fetch city weather — or show a sample fault / start replay.</p>
+        </article>
+      )}
+      {latest?.anomaly ? (
         <>
-          <p className="status-note muted">
-            Latest {latestObs.station_id} @ {formatTime(latestObs.timestamp)}
-            {latest ? ` · processed in ${formatNumber(latest.processing_ms, 2)} ms` : ""}
-          </p>
-          <ReadingStrip
-            temperature={latestObs.temperature_c}
-            pressure={latestObs.pressure_hpa}
-            humidity={latestObs.humidity_pct}
-          />
+          <AlertBanner anomaly={latest.anomaly} />
+          <AnomalyCard anomaly={latest.anomaly} />
         </>
       ) : (
         <article className="panel">
-          <h3>No city reading yet</h3>
-          <p className="muted">Allow location, then click Fetch live weather.</p>
+          <h3>Why there may be no alert</h3>
+          <p className="muted">
+            Public city weather is already cleaned and changes slowly. Detectors look for spikes, frozen values,
+            missing fields, or T/P/RH that do not fit together. That is expected on a healthy feed. Use Show sample
+            fault or Start replay to walk through a detection.
+          </p>
         </article>
       )}
       <div className="chart-wrap">
@@ -244,18 +258,6 @@ export function LiveMonitorPage() {
           </LineChart>
         </ResponsiveContainer>
       </div>
-      {latest?.anomaly ? (
-        <AnomalyCard anomaly={latest.anomaly} />
-      ) : (
-        <article className="panel">
-          <h3>Why there may be no alert</h3>
-          <p className="muted">
-            Public city weather is already cleaned and changes slowly. Detectors look for spikes, frozen values,
-            missing fields, or T/P/RH that do not fit together. That is expected on a healthy feed. Use Start replay
-            to walk through labelled faults.
-          </p>
-        </article>
-      )}
     </section>
   );
 }

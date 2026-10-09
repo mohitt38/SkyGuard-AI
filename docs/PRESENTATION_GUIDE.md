@@ -25,7 +25,7 @@ Add: the official problem allows historical, simulated, or streaming data and li
 
 ## D. 3-minute demo script
 
-Public URL: https://skyguard-ai-orcin-five.vercel.app (or localhost:5173 / 5174). No SIH text on screen.
+Public URL: https://skyguardai-live.vercel.app (or localhost:5173 / 5174). No SIH text on screen.
 
 1. Overview: three variables, API online, T/P/RH instruments. Isolation Forest footnote if not trained.
 2. Live Monitor → **Fetch live weather** (optional): healthy city feed, often no alert.

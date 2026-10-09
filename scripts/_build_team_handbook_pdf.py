@@ -2354,7 +2354,7 @@ npm run dev -- --host
     story.append(
         bullets(
             [
-                "Public URL: https://skyguard-ai-orcin-five.vercel.app (also the mohit-personal1 alias).",
+                "Public URL: https://skyguardai-live.vercel.app (old orcin-five alias still works).",
                 "Repo: https://github.com/mohitt38/SkyGuard-AI  ·  Vercel project root is the repo root (not frontend/).",
                 "Entry: api/index.py exports the FastAPI app. vercel.json rewrites /health and /api/v1/* to that function, then SPA routes to index.html.",
                 "OPENWEATHER_API_KEY is a Vercel secret (Production / Preview / Development). Never commit .env.",

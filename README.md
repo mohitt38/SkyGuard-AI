@@ -24,7 +24,7 @@ The sample files in `data/sample/` are **synthetic**. They are not real AWS or I
 - Sensor-health indicator (analytical, not a hardware diagnosis)
 - Simulated real-time CSV replay over WebSocket
 - Dashboard: overview, live charts, anomaly explorer, health, evaluation, methodology (desktop + phone)
-- Public demo: https://skyguard-ai-orcin-five.vercel.app (same-origin FastAPI; OpenWeather key is a host secret)
+- Public demo: https://skyguardai-live.vercel.app (same-origin FastAPI; OpenWeather key is a host secret)
 - Reproducible generation, training, evaluation, and tests
 
 ---
@@ -74,7 +74,7 @@ Full instructions: [docs/SETUP_AND_RUN.md](docs/SETUP_AND_RUN.md)
 
 ## Sample demo
 
-Public site: https://skyguard-ai-orcin-five.vercel.app
+Public site: https://skyguardai-live.vercel.app
 
 1. Open Live Monitor → **Show sample fault** (demonstration 55.4°C row, not city weather).
 2. Point at **Alert raised**, then evidence and suggested estimate.

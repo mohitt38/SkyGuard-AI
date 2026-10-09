@@ -16,6 +16,7 @@ os.environ.setdefault(
     "SKYGUARD_CORS_ORIGINS",
     ",".join(
         [
+            "https://skyguardai-live.vercel.app",
             "https://skyguard-ai-orcin-five.vercel.app",
             "https://skyguard-ai-mohit-personal1.vercel.app",
             "http://localhost:5173",

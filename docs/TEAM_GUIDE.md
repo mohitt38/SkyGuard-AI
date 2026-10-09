@@ -4,7 +4,7 @@ Team: **Mohit**, **Vandita**, **Sakina**
 
 Keep this light. No Jira-style process.
 
-**Public site:** https://skyguard-ai-orcin-five.vercel.app  
+**Public site:** https://skyguardai-live.vercel.app  
 **Handbook PDF:** `docs/SkyGuard_AI_Team_Handbook.pdf` (regenerate with `python scripts/_build_team_handbook_pdf.py`)  
 **Source of truth:** `docs/CONTEXT.md`
 

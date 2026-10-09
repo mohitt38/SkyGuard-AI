@@ -296,7 +296,7 @@ npm run dev
 
 ## 18. Public site (Vercel)
 
-Live demo: https://skyguard-ai-orcin-five.vercel.app
+Live demo: https://skyguardai-live.vercel.app
 
 The repo root is the Vercel project. `api/index.py` serves FastAPI. `vercel.json` rewrites `/health` and `/api/v1/*` to that function, then SPA routes to `index.html`. Desktop and phone layouts are both in the UI.
 

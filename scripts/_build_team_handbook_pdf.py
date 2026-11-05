@@ -337,7 +337,7 @@ def build() -> None:
         mark.hAlign = "CENTER"
         story.append(mark)
         story.append(Spacer(1, 6 * mm))
-    story.append(Paragraph("TEAM HANDBOOK + PPT SOURCE  ·  WHAT THE PROJECT IS, WHAT WE BUILT, HOW TO RUN IT", s["cover_kicker"]))
+    story.append(Paragraph("TEAM HANDBOOK + PPT SOURCE  ·  HINGLISH END-TO-END + ENGLISH REFERENCE", s["cover_kicker"]))
     story.append(Paragraph("SkyGuard AI", s["cover_title"]))
     story.append(
         Paragraph(
@@ -376,15 +376,15 @@ def build() -> None:
     story.append(Paragraph("How to use this file", s["h1"]))
     story.append(
         Paragraph(
-            "This is the long brief for teammates <b>and</b> the source you copy into a PowerPoint. "
-            "Part A explains what the project is about in story form. Part B is <b>18 ready slides</b> — "
-            "each teal box is one PPT slide (title, bullets, and the sentence you speak). Parts C onward "
-            "are the full technical and setup reference so you can answer “how did you build it?”",
+            "Pehle <b>H. Hinglish end-to-end</b> padho — project kya hai, demo mein kya dekhna, kya bolna, "
+            "kyun bolna, aur logic. Part A English story hai. Part B PPT slides hain. Baaki chapters "
+            "technical reference hain. Judge ke saamne English bolo; seekhne ke liye Hinglish use karo.",
             s["body"],
         )
     )
     story.append(Paragraph("Contents", s["h1"]))
     toc = [
+        "H. Hinglish end-to-end — kya hai, kya dikhana, kya bolna, kyun, logic",
         "A. What the project is about (the story)",
         "B. Ready-to-copy PPT — 20 slides",
         "1. What this project is (and is not)",
@@ -415,6 +415,301 @@ def build() -> None:
     ]
     for item in toc:
         story.append(Paragraph(item, s["toc"]))
+    story.append(PageBreak())
+
+    # ----- HINGLISH END-TO-END -----
+    story.append(Paragraph("H. Hinglish end-to-end (Vandita / Sakina / Mohit)", s["h1"]))
+    story.append(
+        Paragraph(
+            "Yeh chapter poori project ek jagah pe hai. Screen pe SIH / PS number mat likho. "
+            "Woh sirf viva speech aur is handbook mein hai.",
+            s["body"],
+        )
+    )
+
+    story.append(Paragraph("H.1 Project ek line mein", s["h2"]))
+    story.append(
+        Paragraph(
+            "<b>SkyGuard AI weather forecast nahi hai.</b> Yeh software Automatic Weather Station "
+            "(AWS) ke <b>teen numbers</b> dekhta hai — temperature (°C), pressure (hPa), humidity (%) — "
+            "aur bolta hai: yeh reading normal lagti hai ya faulty / inconsistent. "
+            "Doctor weather ka nahi, <b>sensor-data ka doctor</b> hai.",
+            s["body"],
+        )
+    )
+
+    story.append(Paragraph("H.2 30 second — muh pe yaad karo", s["h2"]))
+    story.append(
+        Paragraph(
+            "Automatic Weather Stations galti se spike, freeze, missing packet, ya aapas mein inconsistent "
+            "T/P/RH bhej sakti hain. SkyGuard AI har observation ko rules, robust statistics, dew-point "
+            "check, joint T/P/RH check, aur Isolation Forest se dekhta hai. Phir probable type, severity, "
+            "0–100 confidence (probability nahi), evidence, optional estimate, aur health score dikhata hai. "
+            "Demo synthetic / public city weather pe hai — official IMD live feed claim nahi.",
+            s["callout"],
+        )
+    )
+
+    story.append(Paragraph("H.3 Yeh kya NAHI hai (clear bolo, warna judge confuse)", s["h2"]))
+    story.append(
+        bullets(
+            [
+                "Weather forecast / rain / flood / cyclone prediction nahi.",
+                "Official IMD production system nahi. Ministry ka live AWS socket nahi mila.",
+                "ESP32 / roof sensor connected nahi. Hardware future hai.",
+                "Root cause “sensor burned” confirm nahi karta — probable data fault batata hai.",
+                "Confidence score calibrated probability nahi hai.",
+                "Dashboard pe SIH 2026 / PS 26073 / “IMD official” text nahi hai — product UI hai.",
+            ],
+            s,
+        )
+    )
+    story.append(
+        Paragraph(
+            "<b>Kyun yeh list pehle?</b> Agar tum “we detect disasters” bol doge, project galat category "
+            "lagta hai. PS Disaster Management theme pe hai kyunki galat AWS data se alerts kharab ho "
+            "sakte hain — hamara kaam data trust hai, disaster model nahi.",
+            s["body"],
+        )
+    )
+
+    story.append(Paragraph("H.4 Problem kyun hai", s["h2"]))
+    story.append(
+        Paragraph(
+            "AWS akela khada station hai. Number galat aaya to models aur operators use truth maan lete hain. "
+            "Official example: ek station 55°C + extreme humidity + odd pressure, neighbours normal — "
+            "heatwave mat ghoosao, <b>probable sensor anomaly</b> treat karo. 55°C universal law nahi, "
+            "example hai. Isliye hamare thresholds config mein hain.",
+            s["body"],
+        )
+    )
+
+    story.append(Paragraph("H.5 Official PS se kya liya, kya nahi banaya", s["h2"]))
+    story.append(
+        table(
+            ["PS maangta hai", "Hamne kya kiya", "Kyun / limit"],
+            [
+                ["Real-time anomaly alerts", "Har row detect() se; WebSocket + Live page", "Laptop replay / city API. IMD socket nahi."],
+                ["Type, severity, confidence", "Sudden jump, stuck, missing… + Mild/Watch/Serious/Urgent + 0–100", "Type probable hai, hardware confirm nahi."],
+                ["Dashboard + health", "Home / Live / Alerts / Health / Scores / How it works", "Health analytical hai, failure date nahi."],
+                ["Optional correction", "Suggested T/P/RH, raw overwrite nahi", "Estimate label. Truth replace nahi."],
+                ["Historical / simulated / streaming", "Synthetic CSV + replay + OpenWeather city", "City weather already clean — alert kam."],
+                ["SHAP / ESP32 suggested", "SHAP optional; ESP32 nahi", "ESP32 suggested tech, mandatory nahi."],
+            ],
+            s,
+            col_widths=[42 * mm, 66 * mm, 66 * mm],
+        )
+    )
+
+    story.append(Paragraph("H.6 Data teen tarah ka — label hamesha bolo", s["h2"]))
+    story.append(
+        table(
+            ["Source", "Screen pe kya dikhega", "Kab use", "Kya mat bolo"],
+            [
+                ["Get city weather", "City weather · LIVE_UDAIPUR type", "Healthy feed dikhana", "Yeh IMD AWS hai"],
+                ["Show sample fault", "Sample fault · DEMO_FAULT 55.4°C / 978 / 97", "Alert walkthrough", "Yeh live Udaipur heatwave hai"],
+                ["Play saved series", "Replay · labelled synthetic file", "Stuck / missing / jump variety", "Yeh real station dump hai"],
+            ],
+            s,
+            col_widths=[36 * mm, 50 * mm, 44 * mm, 44 * mm],
+        )
+    )
+    story.append(
+        Paragraph(
+            "Sample CSVs <font face='Courier'>data/sample/</font> synthetic hain, seed 42. "
+            "Sakina yeh generate + inject karti hai. Official IMD file repo mein nahi hai.",
+            s["body"],
+        )
+    )
+
+    story.append(Paragraph("H.7 Logic end-to-end (pipeline)", s["h2"]))
+    story.append(
+        Paragraph(
+            "Ek hi rasta: CSV / Live API / sample fault → validate teen fields → "
+            "<b>detect()</b> (rules + stats + physical + joint + Isolation Forest) → ensemble → "
+            "SQLite + WebSocket → React UI. Frontend apna detector nahi likhta. "
+            "Isliye API, replay, evaluation same logic use karte hain.",
+            s["body"],
+        )
+    )
+    story.append(
+        bullets(
+            [
+                "Input: timestamp, station_id, temperature_c, pressure_hpa, humidity_pct.",
+                "Har layer score + flags nikalta hai.",
+                "Ensemble weights jodta hai (design choice, “optimal” mat bolo).",
+                "Threshold se upar = anomaly. Type priority se choose (specific pehle).",
+                "Raw row database mein jaisi-ki-taisi. Suggested values alag columns.",
+                "Health us station ke recent missing/anomaly/frozen/spike rates se.",
+            ],
+            s,
+        )
+    )
+
+    story.append(Paragraph("H.8 Paanch detectors — kya / kyun", s["h2"]))
+    story.append(
+        table(
+            ["Layer", "Simple logic", "Kyun rakha"],
+            [
+                ["Rules", "Missing, RH 0–100, jump, stuck window, sanity envelope", "Model file na ho tab bhi demo chale."],
+                ["Statistical", "Rolling median + MAD robust z-score (causal window)", "Climate Gaussian assume nahi; local outlier."],
+                ["Physical", "Dew-point air temp se upar nahi hona chahiye (Magnus / Alduchov–Eskridge 1996)", "T aur RH aapas mein physical sense."],
+                ["Joint T/P/RH", "Teen variables saath unusual combination", "Ek-ek theek, teeno milke galat."],
+                ["Isolation Forest", "Rare point kam random splits mein isolate (Liu et al. 2008)", "Unsupervised pattern; deep learning nahi kyunki 3 columns, explain + demo heavy."],
+            ],
+            s,
+            col_widths=[36 * mm, 72 * mm, 66 * mm],
+        )
+    )
+    story.append(
+        Paragraph(
+            "Isolation Forest train clean earlier time pe — shuffle nahi (leakage). "
+            "Vercel pe model aksar loaded nahi. Bolo: rules still run.",
+            s["body"],
+        )
+    )
+
+    story.append(Paragraph("H.9 Confidence, explanation, estimate, health", s["h2"]))
+    story.append(
+        bullets(
+            [
+                "Confidence = 100 × clip(weighted score, 0, 1). Probability mat bolo.",
+                "Explanation: kaunsi layer, kitna deviation. SHAP milta hai to IF ke liye; warna median-deviation rank. LLM se story invent nahi.",
+                "Suggested value interpolate / median — estimated. Raw 55.4 overwrite nahi.",
+                "Health 0–100 analytical trend, maintenance date nahi.",
+                "Severity screen pe: Mild / Watch / Serious / Urgent (andar LOW/MEDIUM/HIGH/CRITICAL).",
+            ],
+            s,
+        )
+    )
+
+    story.append(Paragraph("H.10 Screen map — kya dekho", s["h2"]))
+    story.append(
+        table(
+            ["Tab", "Kya dikhana", "Kyun yeh tab"],
+            [
+                ["Home", "Latest T/P/RH, last alert, health snapshot, chart empty/filled", "Pehla impression: ops desk, teen variables."],
+                ["Live", "City box + Get city weather / Show sample fault / Play saved series / Stop", "Yahan se data aata hai. Demo ka heart."],
+                ["Alerts", "Table + row click = evidence", "Judge ko list + detail dono."],
+                ["Health", "Score + Update button", "PS “sensor health” tick. Hardware diagnosis nahi."],
+                ["Scores", "evaluate.py numbers ya empty", "Accuracy tab hi jab file exist kare."],
+                ["How it works", "Saat layers, limits", "Architecture bina jargon ke."],
+            ],
+            s,
+            col_widths=[32 * mm, 78 * mm, 64 * mm],
+        )
+    )
+    story.append(
+        Paragraph(
+            "Header: original logo + SkyGuard AI (Sora), UTC clock, Online/Offline. "
+            "Public site: https://skyguardai-live.vercel.app  ·  Local: UI 5173, API 8001.",
+            s["body"],
+        )
+    )
+
+    story.append(Paragraph("H.11 Live demo — har step: dekho / bolo / kyun", s["h2"]))
+    story.append(
+        table(
+            ["Step", "Kya dekho", "Kya bolo (English judge ke liye)", "Kyun"],
+            [
+                ["1. URL kholo", "Home, sky, logo, tabs, Online", "SkyGuard AI watches T, P and RH for data faults — it does not forecast weather.", "Scope lock. Galat expectation hatana."],
+                ["2. Optional: Get city weather", "Udaipur (ya city), flat chart, no alert", "This is a public city API, not an IMD Automatic Weather Station. A quiet chart is healthy weather.", "Live path dikhana + honesty."],
+                ["3. Show sample fault", "DEMO_FAULT, 55.4 / 978 / 97, Alert raised", "This is a demonstration row, not city weather. The official PS used a similar 55°C example.", "Alert guarantee. City feed aksar clean."],
+                ["4. Alert raised", "Sudden jump, Serious/Urgent, score /100", "Type, how serious, and a 0–100 confidence score — not a probability.", "PS expected outputs screen pe."],
+                ["5. Evidence card", "Which checks fired, suggested estimate, raw same", "Raw data is never overwritten. The estimate is optional.", "Explainability + no silent correction."],
+                ["6. Alerts tab", "Row, Apply, All stations", "The explorer lists the same events the detector stored.", "Ek detect() UI + API dono."],
+                ["7. Health", "Score, Update", "This is an analytical health score, not a hardware self-test or a failure date.", "Overclaim rokna."],
+                ["8. How it works / close", "Layers list", "Rules still run if Isolation Forest is not loaded. No ESP32. Synthetic or public weather only.", "Limits pehle tum bolo, judge se pehle."],
+            ],
+            s,
+            col_widths=[28 * mm, 42 * mm, 56 * mm, 48 * mm],
+        )
+    )
+    story.append(
+        Paragraph(
+            "<b>Variety chahiye?</b> Live → Play saved series. Banner “Simulated Real-Time Stream” "
+            "point karo. Stop se replay rukta hai. Isolation Forest / Scores sirf tab kholo jab numbers "
+            "is host pe measure hue hon — invent mat karo.",
+            s["body"],
+        )
+    )
+
+    story.append(Paragraph("H.12 Presentation order (PPT + viva)", s["h2"]))
+    story.append(
+        bullets(
+            [
+                "Slide 1: SkyGuard AI — sensor-data doctor, not a forecast. Team: Mohit, Vandita, Sakina.",
+                "Slide 2: Problem — spike, stuck, missing, inconsistent T/P/RH. PS example 55°C.",
+                "Slide 3: Scope — teen variables. Non-scope — forecast, IMD production, ESP32.",
+                "Slide 4: Architecture box — ingest → 5 layers → ensemble → SQLite/WS → UI.",
+                "Slide 5: Live screenshot sirf real run se (Home + Alert raised).",
+                "Slide 6: Evaluation numbers sirf evaluate.py file se. Nahi to “not measured on this host”.",
+                "Slide 7: Limitations + future (neighbours, ESP32, real IMD dump).",
+                "Live demo H.11 ke order mein. Video of fake IMD control room mat chalana.",
+            ],
+            s,
+        )
+    )
+
+    story.append(Paragraph("H.13 Kaun kya explain kare", s["h2"]))
+    story.append(
+        table(
+            ["Kaun", "Viva mein yeh pakka bolo", "Mat ulajhna"],
+            [
+                ["Mohit", "5 layers, Isolation Forest (rare = jaldi isolate), ensemble weights design choice, confidence ≠ probability, temporal split no leakage, why not deep learning", "“98% accurate” / “we know the hardware failed”"],
+                ["Vandita", "Tab map, Alert raised, city vs sample vs replay labels, filters, empty states, logo/light UI, Vercel same-origin", "Black theme / SIH text screen pe"],
+                ["Sakina", "Synthetic generator + injector labels, metrics (precision/recall/F1/FAR), tests, koi IMD dump nahi", "Unmeasured score paste"],
+                ["Sab", "PS 26073 ek minute, limitations list, “no hardware root cause”", "ESP32 built, official live IMD"],
+            ],
+            s,
+            col_widths=[28 * mm, 90 * mm, 56 * mm],
+        )
+    )
+
+    story.append(Paragraph("H.14 Common viva — short Hinglish answers", s["h2"]))
+    story.append(
+        table(
+            ["Sawal", "Jawabi line"],
+            [
+                ["Anomaly detection kya hai?", "Pattern se hatke observation dhundhna. Yahan faulty / inconsistent AWS T/P/RH."],
+                ["Kyun Isolation Forest?", "3-column unsupervised, tez, 2008 baseline, explainable enough. Rules + stats saath."],
+                ["Kyun deep learning nahi?", "Teen variables ke liye heavy + overfit synthetic pe + explain mushkil. Later comparison ho sakta hai."],
+                ["Frozen kya?", "Same number N steps tak. Stuck report ho sakta hai. Cause confirm nahi."],
+                ["Asli weather vs fault?", "Perfect nahi. Genuine extreme bhi anomaly lag sakta hai. Neighbours future. Evidence, certainty nahi."],
+                ["Labels kaise?", "Injector likhta hai kya inject kiya. Human-labelled IMD storms nahi."],
+                ["Confidence = probability?", "Nahi. Ensemble score. Calibrate nahi kiya."],
+                ["ESP32 kahan?", "PS suggested tech. MVP software detection + dashboard. Hardware nahi tha, block nahi kiya."],
+                ["Accuracy 98%?", "Nahi bolte. Evaluation JSON padho ya “not measured on this machine”."],
+                ["IMD data?", "Is repo mein official IMD file nahi, jab tak CONTEXT.md update na ho."],
+            ],
+            s,
+            col_widths=[48 * mm, 126 * mm],
+        )
+    )
+
+    story.append(Paragraph("H.15 Honesty checklist (demo se pehle tick)", s["h2"]))
+    story.append(
+        bullets(
+            [
+                "Replay pe “Simulated Real-Time Stream” dikh raha hai.",
+                "Sample ko synthetic / demonstration bola.",
+                "Koi invented % nahi.",
+                "“Hardware confirmed” nahi.",
+                "ESP32 built imply nahi.",
+                "Suggested values pe estimated.",
+                "City weather ko IMD AWS nahi bola.",
+                "Vercel pe Isolation Forest missing ho to wahi bola.",
+            ],
+            s,
+        )
+    )
+    story.append(
+        Paragraph(
+            "Agar kuch unknown hai: “Not provided in the supplied SIH problem statement” ya "
+            "“Not yet measured.” Guess se gap mat bharo.",
+            s["callout"],
+        )
+    )
     story.append(PageBreak())
 
     # ----- PART A: STORY -----

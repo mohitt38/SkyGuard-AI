@@ -20,6 +20,7 @@ class ObservationCreate(BaseModel):
 class LiveWeatherRequest(BaseModel):
     latitude: float | None = Field(default=None, ge=-90, le=90)
     longitude: float | None = Field(default=None, ge=-180, le=180)
+    city: str | None = Field(default=None, max_length=80)
 
 
 class ObservationOut(BaseModel):

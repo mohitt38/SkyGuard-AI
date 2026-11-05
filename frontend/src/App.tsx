@@ -13,12 +13,13 @@ export function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<OverviewPage />} />
+        <Route path="overview" element={<Navigate to="/" replace />} />
         <Route path="live" element={<LiveMonitorPage />} />
         <Route path="anomalies" element={<AnomalyExplorerPage />} />
         <Route path="sensor-health" element={<SensorHealthPage />} />
         <Route path="health" element={<SensorHealthPage />} />
-        <Route path="evaluation" element={<EvaluationPage />} />
         <Route path="about" element={<AboutPage />} />
+        <Route path="evaluation" element={<EvaluationPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

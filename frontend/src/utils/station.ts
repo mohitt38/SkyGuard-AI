@@ -28,7 +28,7 @@ export function dataSourceLabel(kind: DataSourceKind): string {
     case "demo":
       return "Sample fault";
     case "replay":
-      return "Replay";
+      return "Saved series";
     default:
       return "No data";
   }

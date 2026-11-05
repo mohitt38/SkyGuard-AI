@@ -50,31 +50,55 @@ export function formatClockUtc(now = new Date()): string {
 export function anomalyTitle(type: string | null | undefined): string {
   switch (type) {
     case "SPIKE":
-      return "Spike";
+      return "Sudden jump";
     case "FROZEN_VALUE":
-      return "Frozen value";
+      return "Stuck reading";
     case "COMMUNICATION_ERROR":
-      return "Communication / missing";
+      return "Missing data";
     case "RANGE_VIOLATION":
-      return "Range violation";
+      return "Value out of range";
     case "PHYSICAL_INCONSISTENCY":
-      return "Physical inconsistency";
+      return "Temperature and humidity do not match";
     case "MULTIVARIATE_ANOMALY":
-      return "Multivariate anomaly";
+      return "Several readings look wrong together";
     case "SPATIAL_INCONSISTENCY":
-      return "Spatial inconsistency";
+      return "Does not match nearby places";
     default:
-      return type ?? "Anomaly";
+      return type?.replaceAll("_", " ").toLowerCase() ?? "Unusual reading";
+  }
+}
+
+export function severityLabel(severity: string | null | undefined): string {
+  switch (severity) {
+    case "LOW":
+      return "Mild";
+    case "MEDIUM":
+      return "Watch";
+    case "HIGH":
+      return "Serious";
+    case "CRITICAL":
+      return "Urgent";
+    default:
+      return severity ?? "—";
   }
 }
 
 export function evidenceFlags(evidence: Record<string, unknown> | undefined): string[] {
   if (!evidence) return [];
+  const labels: Record<string, string> = {
+    rule: "Basic checks flagged this",
+    statistical: "It differed from recent readings",
+    physical: "Temperature and humidity do not fit together",
+    multivariate: "More than one reading looked unusual",
+    spatial: "Nearby places look different",
+    seasonal: "It is unusual for this time of day",
+    ml: "The pattern model flagged it",
+  };
   const flags: string[] = [];
-  for (const name of ["rule", "statistical", "physical", "multivariate", "spatial", "seasonal", "ml"] as const) {
+  for (const name of Object.keys(labels)) {
     const layer = evidence[name];
     if (layer && typeof layer === "object" && "fired" in layer && (layer as { fired: boolean }).fired) {
-      flags.push(`${name} detector triggered`);
+      flags.push(labels[name]);
     }
   }
   return flags;

@@ -45,7 +45,7 @@ export const api = {
   health: () => request<{ status: string; model_loaded: boolean }>("/health"),
   observations: (stationId?: string) =>
     request<{ items: Observation[]; total: number }>(
-      `/api/v1/observations?limit=200${stationId ? `&station_id=${stationId}` : ""}`,
+      `/api/v1/observations?limit=200${stationId ? `&station_id=${encodeURIComponent(stationId)}` : ""}`,
     ),
   anomalies: (params: Record<string, string | number | undefined> = {}) => {
     const query = new URLSearchParams();
@@ -54,10 +54,11 @@ export const api = {
     });
     return request<{ items: AnomalyEvent[]; total: number }>(`/api/v1/anomalies?${query}`);
   },
-  healthFor: (stationId: string) => request<SensorHealth>(`/api/v1/sensors/${stationId}/health`),
+  healthFor: (stationId: string) =>
+    request<SensorHealth>(`/api/v1/sensors/${encodeURIComponent(stationId)}/health`),
   timeline: (stationId: string) =>
     request<{ station_id: string; points: TimelinePoint[] }>(
-      `/api/v1/sensors/${stationId}/timeline?limit=2000`,
+      `/api/v1/sensors/${encodeURIComponent(stationId)}/timeline?limit=2000`,
     ),
   startReplay: (body: Record<string, unknown> = {}) =>
     request<{ status: string; mode: string; rows_queued: number }>("/api/v1/replay/start", {
@@ -72,10 +73,10 @@ export const api = {
       method: "POST",
       body: JSON.stringify(payload),
     }),
-  fetchLiveWeather: (coords?: { latitude: number; longitude: number }) =>
+  fetchLiveWeather: (payload?: { latitude?: number; longitude?: number; city?: string }) =>
     request<IngestResponse>("/api/v1/weather/live", {
       method: "POST",
-      body: JSON.stringify(coords ?? {}),
+      body: JSON.stringify(payload ?? {}),
     }),
   showSampleFault: () =>
     request<IngestResponse>("/api/v1/weather/demo-fault", {

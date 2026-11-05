@@ -7,9 +7,10 @@ interface Props {
   children?: ReactNode;
 }
 
-export function PageHeader({ title, lead, children }: Props) {
+export function PageHeader({ eyebrow, title, lead, children }: Props) {
   return (
     <header className="page-head">
+      {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
       <div className="page-head-row">
         <h2>{title}</h2>
         {children}

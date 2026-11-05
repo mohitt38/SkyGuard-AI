@@ -27,11 +27,11 @@ const sample: AnomalyEvent = {
 describe("AnomalyCard", () => {
   it("shows type, confidence, raw value, estimate, and evidence", () => {
     render(<AnomalyCard anomaly={sample} />);
-    expect(screen.getByText(/Anomaly: Spike/)).toBeInTheDocument();
+    expect(screen.getByText(/Alert: Sudden jump/)).toBeInTheDocument();
     expect(screen.getByText(/88\/100/)).toBeInTheDocument();
     expect(screen.getByText(/55.0°C/)).toBeInTheDocument();
     expect(screen.getByText(/25.6°C/)).toBeInTheDocument();
-    expect(screen.getByText(/Estimated correction \(linear_interpolation\)/)).toBeInTheDocument();
-    expect(screen.getByText(/rule detector triggered/)).toBeInTheDocument();
+    expect(screen.getByText(/Suggested estimate \(linear_interpolation\)/)).toBeInTheDocument();
+    expect(screen.getByText(/Basic checks flagged this/)).toBeInTheDocument();
   });
 });

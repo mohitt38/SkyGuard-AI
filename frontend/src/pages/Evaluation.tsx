@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 
-import { PageHeader } from "../components/PageHeader";
+import { Icon } from "../components/Icon";
 import { api } from "../services/api";
 import type { EvaluationSummary } from "../types/api";
+import { anomalyTitle } from "../utils/format";
 
 function asRecord(value: unknown): Record<string, unknown> {
   return value && typeof value === "object" ? (value as Record<string, unknown>) : {};
@@ -21,121 +22,105 @@ export function EvaluationPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  if (loading) {
-    return (
-      <section>
-        <PageHeader title="Evaluation" />
-        <article className="panel">
-          <p className="muted">Loading…</p>
-        </article>
-      </section>
-    );
-  }
-
-  if (error || !data) {
-    return (
-      <section>
-        <PageHeader title="Evaluation" />
-        <article className="panel">
-          <h3>Hold-out not run on this host</h3>
-          <p className="muted">
-            No measured metrics are shown until evaluation has been run locally. From the repo root, with the venv
-            active: <code>python scripts/evaluate.py</code>
-          </p>
-        </article>
-      </section>
-    );
-  }
-
-  const metrics = asRecord(data.metrics);
+  const metrics = asRecord(data?.metrics);
   const perType = asRecord(metrics.per_anomaly_type);
   const processing = asRecord(metrics.processing_ms);
   const correction = asRecord(metrics.correction);
   const eventLevel = asRecord(metrics.event_level);
 
   return (
-    <section>
-      <PageHeader
-        title="Evaluation"
-        lead="Latest hold-out run on the labelled series. Frozen prefix rows that cannot yet meet frozen_min_steps are excluded from false negatives."
-      />
-      <ul className="note-list">
-        <li>Dataset: {data.dataset_id}</li>
-        <li>Seed: {data.seed}</li>
-        <li>Model version: {data.model_version ?? "not recorded"}</li>
-        <li>Generated at: {data.generated_at}</li>
-      </ul>
-      <div className="grid-3">
-        <article className="stat">
-          <h3>Precision</h3>
-          <p>{String(metrics.precision ?? "—")}</p>
-        </article>
-        <article className="stat">
-          <h3>Recall</h3>
-          <p>{String(metrics.recall ?? "—")}</p>
-        </article>
-        <article className="stat">
-          <h3>F1</h3>
-          <p>{String(metrics.f1 ?? "—")}</p>
-        </article>
-        <article className="stat">
-          <h3>False alarm rate</h3>
-          <p>{String(metrics.false_alarm_rate ?? "—")}</p>
-        </article>
-        <article className="stat">
-          <h3>Event-level recall</h3>
-          <p>{String(eventLevel.recall ?? "—")}</p>
-        </article>
-        <article className="stat">
-          <h3>Accuracy</h3>
-          <p>{String(metrics.accuracy ?? "—")}</p>
-        </article>
-        <article className="stat">
-          <h3>Processing p50 / p95</h3>
-          <p>
-            {String(processing.p50 ?? "—")} / {String(processing.p95 ?? "—")} ms
-          </p>
-        </article>
-        <article className="stat">
-          <h3>Correction MAE</h3>
-          <p>{String(correction.mae ?? "—")}</p>
-        </article>
-        <article className="stat">
-          <h3>Correction RMSE</h3>
-          <p>{String(correction.rmse ?? "—")}</p>
-        </article>
-      </div>
-      <article className="table-wrap">
-        <h3>Per-anomaly-type</h3>
-        <table className="table">
-          <thead>
-            <tr>
-              <th>Type</th>
-              <th>Precision</th>
-              <th>Recall</th>
-              <th>F1</th>
-            </tr>
-          </thead>
-          <tbody>
-            {Object.entries(perType).map(([name, value]) => {
-              const row = asRecord(value);
-              return (
-                <tr key={name}>
-                  <td>{name}</td>
-                  <td>{String(row.precision ?? "—")}</td>
-                  <td>{String(row.recall ?? "—")}</td>
-                  <td>{String(row.f1 ?? "—")}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </article>
-      {data.notes.map((note) => (
-        <p key={note} className="muted">
-          {note}
+    <div className="flex flex-col w-full">
+      <div className="mb-space-lg">
+        <span className="font-label-ui text-label-ui uppercase tracking-wider text-secondary font-semibold">Test results</span>
+        <h1 className="font-headline-xl text-[26px] sm:text-headline-xl text-primary font-bold tracking-tight">Scores</h1>
+        <p className="font-body-md text-on-surface-variant max-w-3xl mt-1">
+          How well SkyGuard found labelled faults on a saved test series on this computer.
         </p>
-      ))}
-    </section>
+      </div>
+
+      {loading ? (
+        <article className="bg-surface-card rounded-xl p-space-lg shadow-sm">
+          <p className="font-body-sm text-on-surface-variant">Loading…</p>
+        </article>
+      ) : null}
+
+      {error || (!loading && !data) ? (
+        <article className="bg-surface-card rounded-xl p-space-lg shadow-sm">
+          <div className="flex items-center gap-2 mb-2">
+            <Icon name="science" className="text-secondary" />
+            <h2 className="font-headline-md text-primary">No test run on this computer yet</h2>
+          </div>
+          <p className="font-body-sm text-on-surface-variant">
+            No measured metrics until evaluation has been run locally. From the repo root, with the venv active:{" "}
+            <code className="font-label-numeric-sm">python scripts/evaluate.py</code>
+          </p>
+          {error ? <p className="font-body-sm text-critical-red mt-2">{error}</p> : null}
+        </article>
+      ) : null}
+
+      {data ? (
+        <>
+          <ul className="bg-surface-card rounded-xl p-space-lg shadow-sm mb-space-lg font-body-sm text-on-surface-variant space-y-1">
+            <li>Dataset: {data.dataset_id}</li>
+            <li>Seed: {data.seed}</li>
+            <li>Model version: {data.model_version ?? "not recorded"}</li>
+            <li>Generated at: {data.generated_at}</li>
+          </ul>
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-space-md mb-space-lg">
+            <Stat title="Alerts that were right" value={String(metrics.precision ?? "—")} />
+            <Stat title="Real faults we caught" value={String(metrics.recall ?? "—")} />
+            <Stat title="Combined score" value={String(metrics.f1 ?? "—")} />
+            <Stat title="Wrong alerts" value={String(metrics.false_alarm_rate ?? "—")} />
+            <Stat title="Faults found (whole event)" value={String(eventLevel.recall ?? "—")} />
+            <Stat title="Overall correct" value={String(metrics.accuracy ?? "—")} />
+            <Stat title="Typical / slow check time" value={`${String(processing.p50 ?? "—")} / ${String(processing.p95 ?? "—")} ms`} />
+            <Stat title="Suggested-value error (average)" value={String(correction.mae ?? "—")} />
+            <Stat title="Suggested-value error (larger misses)" value={String(correction.rmse ?? "—")} />
+          </div>
+          <article className="bg-surface-card rounded-xl p-space-lg shadow-sm">
+            <h2 className="font-headline-md text-primary mb-space-md">By alert kind</h2>
+            <div className="overflow-x-auto">
+            <table className="w-full text-left min-w-[480px]">
+              <thead>
+                <tr className="bg-surface-container-low text-on-surface-variant font-label-ui text-label-ui uppercase">
+                  <th className="py-2.5 px-3 rounded-l-lg">Kind</th>
+                  <th className="py-2.5 px-3">Right alerts</th>
+                  <th className="py-2.5 px-3">Faults caught</th>
+                  <th className="py-2.5 px-3 rounded-r-lg">Combined</th>
+                </tr>
+              </thead>
+              <tbody>
+                {Object.entries(perType).map(([name, value]) => {
+                  const row = asRecord(value);
+                  return (
+                    <tr key={name} className="border-b border-border-subtle">
+                      <td className="py-3 px-3 font-body-sm">{anomalyTitle(name)}</td>
+                      <td className="py-3 px-3 font-label-numeric-sm">{String(row.precision ?? "—")}</td>
+                      <td className="py-3 px-3 font-label-numeric-sm">{String(row.recall ?? "—")}</td>
+                      <td className="py-3 px-3 font-label-numeric-sm">{String(row.f1 ?? "—")}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+            </div>
+            {(data.notes ?? []).map((note) => (
+              <p key={note} className="font-body-sm text-on-surface-variant mt-3">
+                {note}
+              </p>
+            ))}
+          </article>
+        </>
+      ) : null}
+    </div>
+  );
+}
+
+function Stat({ title, value }: { title: string; value: string }) {
+  return (
+    <article className="bg-surface-card rounded-xl p-space-lg shadow-sm">
+      <h3 className="font-label-ui text-label-ui uppercase text-on-surface-variant">{title}</h3>
+      <p className="font-label-numeric-lg text-primary mt-1">{value}</p>
+    </article>
   );
 }

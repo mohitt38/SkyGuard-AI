@@ -13,10 +13,10 @@ describe("format helpers", () => {
   });
 
   it("maps anomaly types", () => {
-    expect(anomalyTitle("SPIKE")).toBe("Spike");
-    expect(anomalyTitle("FROZEN_VALUE")).toBe("Frozen value");
-    expect(anomalyTitle("MULTIVARIATE_ANOMALY")).toBe("Multivariate anomaly");
-    expect(anomalyTitle("SPATIAL_INCONSISTENCY")).toBe("Spatial inconsistency");
+    expect(anomalyTitle("SPIKE")).toBe("Sudden jump");
+    expect(anomalyTitle("FROZEN_VALUE")).toBe("Stuck reading");
+    expect(anomalyTitle("MULTIVARIATE_ANOMALY")).toBe("Several readings look wrong together");
+    expect(anomalyTitle("SPATIAL_INCONSISTENCY")).toBe("Does not match nearby places");
   });
 
   it("lists fired detectors only", () => {
@@ -26,9 +26,9 @@ describe("format helpers", () => {
       multivariate: { fired: true },
       ml: { fired: true },
     });
-    expect(flags).toContain("rule detector triggered");
-    expect(flags).toContain("multivariate detector triggered");
-    expect(flags).toContain("ml detector triggered");
-    expect(flags).not.toContain("statistical detector triggered");
+    expect(flags).toContain("Basic checks flagged this");
+    expect(flags).toContain("More than one reading looked unusual");
+    expect(flags).toContain("The pattern model flagged it");
+    expect(flags).not.toContain("It differed from recent readings");
   });
 });

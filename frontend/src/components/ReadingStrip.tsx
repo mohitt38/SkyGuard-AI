@@ -12,19 +12,24 @@ interface Props {
 export function ReadingStrip({ temperature, pressure, humidity, stationId, timestamp }: Props) {
   const source = dataSourceKind(stationId);
   return (
-    <div>
-      {stationId ? (
-        <div className="reading-meta">
-          <strong>{stationDisplayName(stationId)}</strong>
-          <span className="mono">{stationId}</span>
-          <span>{dataSourceLabel(source)}</span>
+    <section className="instrument-ribbon">
+      <div className="instrument-id">
+        <span className="material-symbols-outlined ribbon-icon">radar</span>
+        <div>
+          <div className="instrument-name">
+            <strong>{stationId ? stationDisplayName(stationId) : "No station yet"}</strong>
+            {stationId ? <span className="mono">{stationId}</span> : null}
+            <span className="live-chip">{dataSourceLabel(source)}</span>
+          </div>
           {timestamp ? (
-            <span className="mono">
-              {formatAge(timestamp)} · {formatTimeUtc(timestamp)}
-            </span>
-          ) : null}
+            <p className="muted">
+              Last telemetry {formatAge(timestamp)} · {formatTimeUtc(timestamp)}
+            </p>
+          ) : (
+            <p className="muted">Fetch city weather, show a sample fault, or start replay.</p>
+          )}
         </div>
-      ) : null}
+      </div>
       <div className="reading-grid">
         <article className="reading reading-temp">
           <span className="reading-label">Temperature</span>
@@ -41,13 +46,13 @@ export function ReadingStrip({ temperature, pressure, humidity, stationId, times
           </div>
         </article>
         <article className="reading reading-humidity">
-          <span className="reading-label">Humidity</span>
+          <span className="reading-label">Relative Humidity</span>
           <div className="reading-value">
             <strong>{formatNumber(humidity)}</strong>
             <span className="reading-unit">%</span>
           </div>
         </article>
       </div>
-    </div>
+    </section>
   );
 }

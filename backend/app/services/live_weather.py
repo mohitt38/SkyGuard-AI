@@ -32,8 +32,14 @@ def _load_dotenv(path: Path) -> None:
         key, _, value = line.partition("=")
         key = key.strip()
         value = value.strip().strip("'").strip('"')
-        if key and key not in os.environ:
+        if key and not (os.environ.get(key) or "").strip():
             os.environ[key] = value
+
+
+def _load_env_files() -> None:
+    root = project_root()
+    for path in (root / ".env", root / "backend" / ".env", Path.cwd() / ".env"):
+        _load_dotenv(path)
 
 
 def _station_id(place: str) -> str:
@@ -54,7 +60,7 @@ def _http_json(url: str) -> dict:
 
 
 def _openweather_key() -> str:
-    _load_dotenv(project_root() / ".env")
+    _load_env_files()
     api_key = (os.environ.get("OPENWEATHER_API_KEY") or "").strip()
     if not api_key:
         raise SkyguardError(
@@ -225,9 +231,9 @@ def pull_live_weather(db: Session, request: LiveWeatherRequest | None = None) ->
             context=_context_for(req.latitude, req.longitude, hourly),
         )
 
-    city = (os.environ.get("OPENWEATHER_CITY") or "").strip()
+    city = (req.city or os.environ.get("OPENWEATHER_CITY") or "Udaipur").strip()
     if not city:
-        raise SkyguardError("Allow location access, or send latitude and longitude.", status_code=400)
+        raise SkyguardError("Allow location access, or send a city name.", status_code=400)
     payload = _fetch_openweather(api_key, {"q": city})
     place = str(payload.get("name") or city)
     station_id = _station_id(place)

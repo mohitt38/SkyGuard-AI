@@ -1,12 +1,5 @@
 import type { AnomalyEvent } from "../types/api";
-import { anomalyTitle, evidenceFlags, formatConfidence, formatNumber } from "../utils/format";
-import { StatusPill } from "./StatusPill";
-
-function severityTone(severity: string): "ok" | "warn" | "danger" | "info" {
-  if (severity === "CRITICAL" || severity === "HIGH") return "danger";
-  if (severity === "MEDIUM") return "warn";
-  return "info";
-}
+import { anomalyTitle, evidenceFlags, formatConfidence, formatNumber, severityLabel } from "../utils/format";
 
 interface Props {
   anomaly: AnomalyEvent;
@@ -15,56 +8,50 @@ interface Props {
 export function AnomalyCard({ anomaly }: Props) {
   const evidence = evidenceFlags(anomaly.detector_evidence);
   return (
-    <article className="anomaly-card" data-testid="anomaly-card" data-severity={anomaly.severity}>
-      <header>
-        <h3>Anomaly: {anomalyTitle(anomaly.anomaly_type)}</h3>
-        <StatusPill label={anomaly.severity} tone={severityTone(anomaly.severity)} />
+    <article className="bg-surface-card rounded-xl p-space-lg shadow-sm" data-testid="anomaly-card" data-severity={anomaly.severity}>
+      <header className="flex flex-wrap items-center justify-between gap-2 mb-space-md">
+        <h3 className="font-headline-md text-primary">Alert: {anomalyTitle(anomaly.anomaly_type)}</h3>
+        <span className="px-2 py-0.5 rounded bg-warning-amber/15 text-warning-amber font-label-ui text-label-ui">{severityLabel(anomaly.severity)}</span>
       </header>
-      <dl>
+      <dl className="grid grid-cols-1 md:grid-cols-2 gap-space-md font-body-sm">
         <div>
-          <dt>Confidence</dt>
-          <dd>
-            {formatConfidence(anomaly.confidence_score)} Anomaly Confidence Score
-            <div className="confidence-track">
-              <div
-                className="confidence-fill"
-                style={{ width: `${Math.max(0, Math.min(100, anomaly.confidence_score ?? 0))}%` }}
-              />
+          <dt className="font-label-ui text-label-ui uppercase text-on-surface-variant">How sure</dt>
+          <dd className="text-on-surface mt-1">
+            {formatConfidence(anomaly.confidence_score)} (0–100, not a probability)
+            <div className="mt-1 h-1.5 rounded-full bg-surface-container overflow-hidden">
+              <div className="h-full bg-secondary" style={{ width: `${Math.max(0, Math.min(100, anomaly.confidence_score ?? 0))}%` }} />
             </div>
           </dd>
         </div>
         <div>
-          <dt>Observation</dt>
-          <dd>
-            {formatNumber(anomaly.temperature_c)}°C · {formatNumber(anomaly.pressure_hpa)} hPa ·{" "}
-            {formatNumber(anomaly.humidity_pct)}%
+          <dt className="font-label-ui text-label-ui uppercase text-on-surface-variant">This reading</dt>
+          <dd className="text-on-surface mt-1">
+            {formatNumber(anomaly.temperature_c)}°C · {formatNumber(anomaly.pressure_hpa)} hPa · {formatNumber(anomaly.humidity_pct)}%
           </dd>
         </div>
-        <div>
-          <dt>Reason</dt>
-          <dd>{anomaly.explanation}</dd>
+        <div className="md:col-span-2">
+          <dt className="font-label-ui text-label-ui uppercase text-on-surface-variant">Reason</dt>
+          <dd className="text-on-surface mt-1">{anomaly.explanation}</dd>
         </div>
-        {evidence.length > 0 && (
-          <div>
-            <dt>Evidence</dt>
+        {evidence.length ? (
+          <div className="md:col-span-2">
+            <dt className="font-label-ui text-label-ui uppercase text-on-surface-variant">Evidence</dt>
             <dd>
-              <ul>
+              <ul className="list-disc pl-5 text-on-surface-variant mt-1">
                 {evidence.map((item) => (
                   <li key={item}>{item}</li>
                 ))}
               </ul>
             </dd>
           </div>
-        )}
-        <div>
-          <dt>Suggested value</dt>
-          <dd>
-            T {formatNumber(anomaly.suggested_temperature)}°C · P{" "}
-            {formatNumber(anomaly.suggested_pressure)} hPa · RH{" "}
+        ) : null}
+        <div className="md:col-span-2">
+          <dt className="font-label-ui text-label-ui uppercase text-on-surface-variant">Suggested value</dt>
+          <dd className="text-on-surface mt-1">
+            Temperature {formatNumber(anomaly.suggested_temperature)}°C · Pressure {formatNumber(anomaly.suggested_pressure)} hPa · Humidity{" "}
             {formatNumber(anomaly.suggested_humidity)}%
-            <div className="muted">
-              Status: Estimated correction
-              {anomaly.correction_method ? ` (${anomaly.correction_method})` : ""}
+            <div className="text-on-surface-variant mt-1">
+              Suggested estimate{anomaly.correction_method ? ` (${anomaly.correction_method})` : ""}
             </div>
           </dd>
         </div>

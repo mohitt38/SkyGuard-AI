@@ -23,7 +23,7 @@ The sample files in `data/sample/` are **synthetic**. They are not real AWS or I
 - Suggested / estimated values without overwriting raw data
 - Sensor-health indicator (analytical, not a hardware diagnosis)
 - Simulated real-time CSV replay over WebSocket
-- Dashboard: overview, live charts, anomaly explorer, health, evaluation, methodology (desktop + phone)
+- Dashboard: Home, Live, Alerts, Health, Scores, How it works (desktop + phone)
 - Public demo: https://skyguardai-live.vercel.app (same-origin FastAPI; OpenWeather key is a host secret)
 - Reproducible generation, training, evaluation, and tests
 
@@ -76,10 +76,10 @@ Full instructions: [docs/SETUP_AND_RUN.md](docs/SETUP_AND_RUN.md)
 
 Public site: https://skyguardai-live.vercel.app
 
-1. Open Live Monitor → **Show sample fault** (demonstration 55.4°C row, not city weather).
+1. Open **Live** → **Show sample fault** (demonstration 55.4°C row, not city weather).
 2. Point at **Alert raised**, then evidence and suggested estimate.
-3. Or **Start replay** for the labelled synthetic file (banner: Simulated Real-Time Stream).
-4. **Fetch live weather** shows a healthy public city feed — often no alert.
+3. Or **Play saved series** for the labelled synthetic file (banner: Simulated Real-Time Stream).
+4. **Get city weather** shows a healthy public city feed — often no alert.
 
 ---
 

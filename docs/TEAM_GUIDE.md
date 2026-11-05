@@ -8,7 +8,7 @@ Keep this light. No Jira-style process.
 **Handbook PDF:** `docs/SkyGuard_AI_Team_Handbook.pdf` (regenerate with `python scripts/_build_team_handbook_pdf.py`)  
 **Source of truth:** `docs/CONTEXT.md`
 
-Showcase an alert with **Show sample fault**, not Fetch live weather. Phone and desktop both work; hard-refresh after a deploy.
+Showcase an alert with **Show sample fault**, not Get city weather. Phone and desktop both work; hard-refresh after a deploy.
 
 ---
 
@@ -27,7 +27,7 @@ Showcase an alert with **Show sample fault**, not Fetch live weather. Phone and 
 
 ### Vandita — frontend
 
-- Overview, Live Monitor, Anomaly Explorer, Sensor Health, Evaluation, About
+- Home, Live, Alerts, Health, Scores, How it works
 - Charts with anomaly markers
 - Anomaly cards (format in PRD)
 - WebSocket hook
@@ -150,7 +150,7 @@ Record seed, config, model version, and the timestamped JSON path. Keep old eval
 
 **Vandita**
 
-- Page map, Alert raised banner, and alert anatomy
+- Page map (Home / Live / Alerts / Health / Scores / How it works), Alert raised banner, and alert anatomy
 - Simulated vs city weather vs sample fault labelling
 - How filters hit query params
 - Empty states when model/eval missing

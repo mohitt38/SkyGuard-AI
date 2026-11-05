@@ -27,15 +27,15 @@ Add: the official problem allows historical, simulated, or streaming data and li
 
 Public URL: https://skyguardai-live.vercel.app (or localhost:5173 / 5174). No SIH text on screen.
 
-1. Overview: three variables, API online, T/P/RH instruments. Isolation Forest footnote if not trained.
-2. Live Monitor → **Fetch live weather** (optional): healthy city feed, often no alert.
-3. Live Monitor → **Show sample fault**. Point at **Alert raised** (type, severity, score) above the charts. Say: demonstration row, not city weather.
+1. Home: three variables, API online, T/P/RH instruments. Isolation Forest footnote if not trained.
+2. Live → **Get city weather** (optional): healthy city feed, often no alert.
+3. Live → **Show sample fault**. Point at **Alert raised** (type, how serious, score) above the charts. Say: demonstration row, not city weather.
 4. Walk the card: reason, detectors, suggested estimate. Raw 55.4°C is not overwritten.
-5. Anomaly Explorer: Apply, click the row.
+5. Alerts: Apply, click the row.
 6. One sentence on Isolation Forest + ensemble (rules still run if the model is missing).
 7. Close: synthetic / public city API, not official IMD AWS, no ESP32.
 
-**Start replay** if you need frozen / missing / spike variety from the labelled file.
+**Play saved series** if you need stuck / missing / jump variety from the labelled file.
 
 ---
 
@@ -54,13 +54,13 @@ Use D, then:
 ## F. Recommended demo sequence
 
 1. Show healthy city weather (optional) or empty session  
-2. Click **Show sample fault** (or Start replay)  
+2. Click **Show sample fault** (or Play saved series)  
 3. Show **Alert raised**  
 4. Show T/P/RH 55.4 / 978 / 97  
 5. Show confidence and evidence  
 6. Show suggested estimate  
-7. Show Anomaly Explorer row  
-8. Show sensor-health trend  
+7. Show the Alerts table row  
+8. Show Health trend  
 9. Show evaluation metrics **if measured**  
 10. Explain architecture  
 

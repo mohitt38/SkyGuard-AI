@@ -229,7 +229,7 @@ For each processed observation the system may emit:
 - `processing_ms`
 - Updated sensor-health snapshot for that station
 
-Dashboard views: Overview, Live Monitor, Anomaly Explorer, Sensor Health, Evaluation, Methodology/About.
+Dashboard views: Home, Live, Alerts, Health, Scores, How it works.
 
 ---
 

@@ -745,11 +745,11 @@ def build() -> None:
             14,
             "Demo flow",
             [
-                "Start backend :8000 and frontend :5173",
-                "About → three variables, synthetic",
-                "Live Monitor → Start replay → banner: Simulated Real-Time Stream",
-                "Open spike card: type, score, evidence, estimate",
-                "Explorer / Health / Evaluation (only if evaluate.py was run)",
+                "Start backend :8001 and frontend :5173 (this repo’s Vite proxy uses 8001)",
+                "How it works → three variables, synthetic",
+                "Live → Play saved series → banner: Simulated Real-Time Stream",
+                "Or Live → Show sample fault → Alert raised",
+                "Alerts / Health / Scores (Scores only if evaluate.py was run)",
             ],
             "Do this live. Do not use a polished fake video of an IMD control room.",
         ),
@@ -1006,7 +1006,7 @@ def build() -> None:
                 ["Suggested estimates (interpolation / median), raw untouched", "Implemented"],
                 ["Analytical sensor-health score and trend", "Implemented"],
                 ["WebSocket stream for replay and live ingest", "Implemented"],
-                ["Dashboard: Overview, Live, Explorer, Health, Evaluation, About", "Implemented"],
+                ["Dashboard: Home, Live, Alerts, Health, Scores, How it works", "Implemented"],
                 ["Light UI + SkyGuard AI logo (transparent lockup)", "Implemented (after v0.1.0)"],
                 ["Live city weather by browser location (OpenWeather)", "Implemented (after v0.1.0)"],
                 ["Nearby public-weather points + local hourly baseline", "Implemented (live path only)"],
@@ -1367,7 +1367,7 @@ Warning if health < 75:
                 ["backend/app/db", "SQLAlchemy models and session"],
                 ["backend/app/schemas", "Pydantic request/response models"],
                 ["backend/tests", "pytest suite"],
-                ["frontend/src/pages", "Overview, Live, Explorer, Health, Evaluation, About"],
+                ["frontend/src/pages", "Home, Live, Alerts, Health, Scores, How it works"],
                 ["frontend/src/components", "AnomalyCard, layout, status pills"],
                 ["scripts/", "generate, inject, train, evaluate"],
                 ["data/sample/", "Committed synthetic CSVs"],
@@ -1619,14 +1619,14 @@ npm run dev
     story.append(Paragraph("13. Dashboard pages and how to demo", s["h1"]))
     story.append(
         table(
-            ["Page", "What to show a teammate or judge"],
+            ["Tab on screen", "What to show a teammate or judge"],
             [
-                ["Overview", "Latest observation (prefers the saved LIVE_ station), recent anomalies, sensor-health snapshot."],
-                ["Live Monitor", "Fetch live weather (browser location), Show sample fault, or Start replay. After a fault, Alert raised appears above the charts. Healthy city weather is often flat — that is expected."],
-                ["Anomaly Explorer", "Defaults to the live station. Filter by type / severity / min confidence. Empty LIVE_ list is normal. Use All stations or the sample fault to see alerts."],
-                ["Sensor Health", "Route is /sensor-health (not /health — that URL is the API liveness JSON). Score, rates, trend. Analytical only."],
-                ["Evaluation", "Numbers from python scripts/evaluate.py only. Empty until that command is run."],
-                ["Methodology / About", "Seven layers listed; live nearby/hourly notes; confidence ≠ probability; not IMD AWS; no ESP32 connected."],
+                ["Home", "Latest T/P/RH (prefers the saved LIVE_ place), recent alerts, health snapshot. First tab."],
+                ["Live", "Get city weather (location or city name), Show sample fault, or Play saved series. After a fault, Alert raised sits above the charts. Healthy city weather is often flat — that is expected."],
+                ["Alerts", "Defaults to the live place. Filter by type / how serious / min score. Empty LIVE_ list is normal. Use All stations or the sample fault to see alerts."],
+                ["Health", "Route is /sensor-health (not /health — that URL is the API liveness JSON). Update fetches a new reading. Score and trend. Analytical only."],
+                ["Scores", "Numbers from python scripts/evaluate.py only. Empty until that command is run on this host."],
+                ["How it works", "Seven layers listed; live nearby/hourly notes; confidence ≠ probability; not IMD AWS; no ESP32 connected."],
             ],
             s,
             col_widths=[40 * mm, 134 * mm],
@@ -1637,15 +1637,50 @@ npm run dev
     story.append(
         bullets(
             [
-                "Start backend and frontend. Open Overview. Say: three variables only. The dashboard is a product UI — no SIH / PS 26073 text on screen.",
-                "Live Monitor → Fetch live weather. Allow location. Show LIVE_&lt;CITY&gt; T/P/RH. Say: public city API, not an IMD Automatic Weather Station. A flat chart is healthy weather.",
-                "Live Monitor → Show sample fault. Point at Alert raised (type, severity, score), then the evidence card. Say it is a demo row, not city weather.",
-                "Live Monitor → Start replay for the full labelled synthetic file if you need frozen / missing / spike variety.",
-                "Anomaly Explorer: live station may be empty. All stations shows DEMO_FAULT / replay alerts.",
-                "Sensor Health at /sensor-health: score and trend. Analytical only — not a failure date.",
-                "Evaluation: measured synthetic-injection numbers only. About: layers + honest operating notes.",
+                "Start backend (:8001) and frontend (:5173), or open https://skyguardai-live.vercel.app. Open Home. Say: three variables only. The dashboard is a product UI — no SIH / PS 26073 text on screen.",
+                "Live → Get city weather. Allow location, or type a city (example: Udaipur). Show LIVE_&lt;CITY&gt; T/P/RH. Say: public city API, not an IMD Automatic Weather Station. A flat chart is healthy weather.",
+                "Live → Show sample fault. Point at Alert raised (plain-English type, how serious, score), then the evidence card. Say it is a demo row, not city weather.",
+                "Live → Play saved series for the full labelled synthetic file if you need stuck / missing / jump variety. Stop ends the replay.",
+                "Alerts: live place may be empty. All stations shows DEMO_FAULT / replay alerts.",
+                "Health at /sensor-health: Update for a new reading. Score and trend. Analytical only — not a failure date.",
+                "Scores: measured synthetic-injection numbers only. How it works: layers + honest operating notes.",
             ],
             s,
+        )
+    )
+    story.append(Paragraph("Hinglish screen map (Vandita / Sakina)", s["h2"]))
+    story.append(
+        Paragraph(
+            "Judge ke saamne English bolna. Screen seekhne ke liye ye short map use karo.",
+            s["body"],
+        )
+    )
+    story.append(
+        table(
+            ["Screen pe", "Matlab"],
+            [
+                ["Home", "Pehla page. Latest temperature, pressure, humidity + last alert."],
+                ["Live", "Yahan se data aata hai."],
+                ["Get city weather", "Asli public city weather. Aksar alert nahi aayega — yeh theek hai."],
+                ["Show sample fault", "55.4 °C demo row. Alert dikhane ke liye yahi dabao."],
+                ["Play saved series / Stop", "Poori synthetic file chalti hai / rukti hai."],
+                ["Alert raised", "Red strip: kya galat, kitna serious, score."],
+                ["Alerts", "Saari events ki table. Row pe click = evidence."],
+                ["Health → Update", "Nayi reading lao. Ye hardware test nahi hai."],
+                ["Scores", "evaluate.py ke numbers. Empty = is host pe run nahi hua."],
+                ["How it works", "Kaise detect hota hai. SIH text yahan bhi nahi."],
+            ],
+            s,
+            col_widths=[48 * mm, 126 * mm],
+        )
+    )
+    story.append(Spacer(1, 3 * mm))
+    story.append(
+        Paragraph(
+            "<b>Demo (Hinglish):</b> Live URL kholo → Live → Show sample fault → Alert raised pe ungli rakho → "
+            "Alerts pe table dikhao → bolo “yeh demonstration row hai, city weather nahi.” "
+            "Get city weather sirf healthy feed dikhane ke liye.",
+            s["callout"],
         )
     )
 
@@ -1871,9 +1906,9 @@ git commit -m "explain why, not just what"
                 ["Isolation Forest missing", "python scripts/train_model.py — other detectors still work"],
                 ["SHAP import error", "App falls back to deviation ranking"],
                 ["Empty Evaluation page", "python scripts/evaluate.py"],
-                ["Fetch live weather fails", "OPENWEATHER_API_KEY in .env (not OPENAI_API_KEY); allow browser location; localhost or HTTPS"],
-                ["Live page is flat / no alert", "City weather is usually clean. Use Show sample fault or Start replay"],
-                ["/health in the browser is JSON", "Open /sensor-health for the Sensor Health page"],
+                ["Get city weather fails", "OPENWEATHER_API_KEY in .env (not OPENAI_API_KEY); allow browser location or type a city; localhost or HTTPS"],
+                ["Live page is flat / no alert", "City weather is usually clean. Use Show sample fault or Play saved series"],
+                ["/health in the browser is JSON", "Open the Health tab (/sensor-health), not /health"],
                 ["Database locked", "Only one uvicorn; stop the other"],
                 ["Port 8000 in use", "Change --port and VITE_API_BASE"],
             ],
@@ -2276,7 +2311,7 @@ git commit -m "explain why, not just what"
                 "If the UI calls /api via a Vite proxy only in dev, you must use VITE_API_BASE in production so the browser hits Render, not Vercel.",
                 "Deploy. You get https://skyguard-xxx.vercel.app.",
                 "Go back to Render and set CORS to that exact Vercel origin (and localhost for your laptop).",
-                "Open the Vercel URL. Live Monitor → Start replay. Banner still must say Simulated Real-Time Stream.",
+                "Open the Vercel URL. Live → Play saved series. Banner still must say Simulated Real-Time Stream.",
             ],
             s,
         )
@@ -2387,7 +2422,7 @@ npm run dev -- --host
             s,
         )
     )
-    story.append(Paragraph("24.2 What happens when you click Fetch live weather", s["h2"]))
+    story.append(Paragraph("24.2 What happens when you click Get city weather", s["h2"]))
     story.append(
         bullets(
             [
@@ -2396,7 +2431,7 @@ npm run dev -- --host
                 "OpenWeather Current Weather supplies T, P, RH for that point.",
                 "Open-Meteo supplies ~14 days of hourly data (pressure_msl) and four nearby points.",
                 "The row is stored as LIVE_&lt;CITY&gt; (example: LIVE_UDAIPUR) and broadcast on the WebSocket.",
-                "The UI writes skyguard.liveStation in localStorage so Overview, Explorer, and Sensor Health follow that station.",
+                "The UI writes skyguard.liveStation in localStorage so Home, Alerts, and Health follow that place.",
             ],
             s,
         )
@@ -2413,11 +2448,11 @@ npm run dev -- --host
     story.append(Paragraph("24.4 Show sample fault", s["h2"]))
     story.append(
         Paragraph(
-            "Live Monitor → Show sample fault posts one demonstration row on station DEMO_FAULT "
+            "Live → Show sample fault posts one demonstration row on station DEMO_FAULT "
             "(55.4 °C, 978 hPa, 97% RH) with typical neighbour and hourly context so spatial/seasonal "
             "layers have something to compare. It is <b>not</b> city weather and not an official IMD example "
-            "stream. Use it when you need to walk an alert in a viva. Start replay still plays the full "
-            "labelled synthetic file.",
+            "stream. Use it when you need to walk an alert in a viva. Play saved series still plays the full "
+            "labelled synthetic file. Stop ends it.",
             s["body"],
         )
     )
@@ -2437,15 +2472,15 @@ npm run dev -- --host
     story.append(
         code_block(
             """
-# backend (repo root)
-.venv\\Scripts\\python.exe -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000 --reload
+# backend (repo root) — this clone’s Vite proxy talks to 8001
+.venv\\Scripts\\python.exe -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8001 --reload
 
 # frontend
 cd frontend
 npm run dev
 
 # UI
-http://127.0.0.1:5173/live  →  Fetch live weather
+http://127.0.0.1:5173/live  →  Get city weather
             """,
             s,
         )
@@ -2464,15 +2499,15 @@ http://127.0.0.1:5173/live  →  Fetch live weather
     story.append(
         bullets(
             [
-                "Logo file: frontend/public/skyguard-logo.png — full transparent lockup. Header uses a compact left lockup (about 92 px tall), not a poster-sized centered mark and not a 40 px crop.",
-                "Top bar: UTC clock, API online/offline, data-source badge (City weather / Sample fault / Replay / No data). Footer repeats honest lineage (public OpenWeather, demonstration row, or labelled replay).",
-                "Light sky wash + slow cloud / sun motion behind a wide white workspace (max about 1480 px). Prefer-reduced-motion turns the motion off.",
-                "Favicon uses the same logo file.",
-                "Primary nav: Overview, Live Monitor, Anomaly Explorer, Sensor Health, Evaluation, Methodology. On a phone the nav is one swipeable row; Live Monitor buttons stack full-width.",
-                "Sensor Health route is /sensor-health. /health is the API liveness JSON.",
-                "T/P/RH instrument strip shows a display name (Udaipur, not only LIVE_UDAIPUR), last-update age, and UTC time.",
-                "Anomaly Explorer filters are four fields, then Apply / All stations on the next row (no overlap). Click a table row to open evidence.",
-                "Isolation Forest is a footnote when not trained — not a hero tile. Evaluation empty state: hold-out not run on this host.",
+                "Logo: frontend/public/skyguard-logo-tight.png in the header (full original lockup, about 56–62 px tall) plus the words SkyGuard AI in Sora. Favicon still uses skyguard-logo.png. Do not crop to a circle-only mark.",
+                "Top bar: UTC clock, API Online/Offline, data-source badge (City weather / Sample fault / Replay / No data). Header is sticky so the first card never sits under the tabs.",
+                "Light sky wash behind the pages (sun + soft cloud). Cards stay white. Prefer-reduced-motion turns extra motion off.",
+                "Primary nav (one top row): Home, Live, Alerts, Health, Scores, How it works. On a phone the same row scrolls sideways; buttons stay compact, no overlap.",
+                "Health route is /sensor-health. /health is the API liveness JSON. The Health button label is Update (not Get new reading).",
+                "T/P/RH strip shows a display name (Udaipur, not only LIVE_UDAIPUR) and last-update age.",
+                "Alerts filters are compact; Apply / All stations sit on the next row. Click a table row to open evidence.",
+                "Alert words on screen are plain English: Sudden jump, Stuck reading, Missing data; Mild / Watch / Serious / Urgent.",
+                "Isolation Forest is a footnote when not trained — not a hero tile. Scores empty state: hold-out not run on this host.",
                 "Do not put SIH / PS 26073 / “IMD official” on the dashboard.",
             ],
             s,
@@ -2499,19 +2534,19 @@ http://127.0.0.1:5173/live  →  Fetch live weather
             [
                 [
                     "Same-origin API on Vercel",
-                    "Overview no longer dies with Unexpected token '<' / doctype. /health is JSON.",
+                    "Home no longer dies with Unexpected token '<' / doctype. /health is JSON.",
                 ],
                 [
                     "OpenWeather key on Vercel",
-                    "Fetch live weather works on the public HTTPS URL. Key is a secret, not in git.",
+                    "Get city weather works on the public HTTPS URL. Key is a secret, not in git.",
                 ],
                 [
                     "Phone layout",
-                    "Logo readable, nav swipeable, four Live buttons full-width, Apply not overlapping Min confidence.",
+                    "One top tab row that scrolls. Live buttons stay one size. No shuffled bottom nav.",
                 ],
                 [
                     "Ops chrome + sky",
-                    "Looks like a weather desk, not a centered landing page. Still light theme.",
+                    "Light sky behind a weather desk. Original logo + Sora wordmark. Still light theme.",
                 ],
                 [
                     "Alert raised banner",
@@ -2520,6 +2555,10 @@ http://127.0.0.1:5173/live  →  Fetch live weather
                 [
                     "Honest limits on Vercel",
                     "SQLite can reset; Isolation Forest often not loaded; WebSocket may idle. Laptop demo is still the backup.",
+                ],
+                [
+                    "Public domain",
+                    "https://skyguardai-live.vercel.app is attached to the skyguardai-live project (not the old skyguard-ai / orcin-five site).",
                 ],
             ],
             s,
@@ -2530,8 +2569,8 @@ http://127.0.0.1:5173/live  →  Fetch live weather
     story.append(
         Paragraph(
             "<b>Viva showcase (do this, in this order):</b> open the public URL on a laptop or phone → "
-            "Live Monitor → Show sample fault → point at Alert raised → Anomaly Explorer → Apply. "
-            "Say the 55.4 °C row is a demonstration, not city weather. Fetch live weather only to show a healthy city feed.",
+            "Live → Show sample fault → point at Alert raised → Alerts → Apply. "
+            "Say the 55.4 °C row is a demonstration, not city weather. Get city weather only to show a healthy city feed.",
             s["callout"],
         )
     )

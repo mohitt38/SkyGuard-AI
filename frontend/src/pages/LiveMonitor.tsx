@@ -103,10 +103,11 @@ export function LiveMonitorPage() {
       if (prev.some((row) => row.id === last.observation.id)) return prev;
       return [...prev, last.observation].slice(-200);
     });
-    if (last.anomaly) {
+    const anomaly = last.anomaly;
+    if (anomaly) {
       setAlerts((prev) => {
-        if (prev.some((row) => row.id === last.anomaly?.id)) return prev;
-        return [last.anomaly, ...prev].slice(0, 12);
+        if (prev.some((row) => row.id === anomaly.id)) return prev;
+        return [anomaly, ...prev].slice(0, 12);
       });
     }
     if (last.sensor_health) setHealth(last.sensor_health);

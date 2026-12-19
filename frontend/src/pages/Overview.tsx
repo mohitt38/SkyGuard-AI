@@ -5,7 +5,7 @@ import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YA
 import { Icon } from "../components/Icon";
 import { api } from "../services/api";
 import type { AnomalyEvent, Observation, SensorHealth } from "../types/api";
-import { anomalyTitle, formatAge, formatConfidence, formatNumber, formatTimeUtc, severityLabel } from "../utils/format";
+import { anomalyTitle, formatNumber, formatTimeUtc, severityLabel } from "../utils/format";
 import { readLiveStation, writeLiveStation } from "../utils/liveStation";
 import { stationDisplayName } from "../utils/station";
 
@@ -53,6 +53,8 @@ export function OverviewPage() {
     }
   }
 
+  const [channel, setChannel] = useState<"temperature" | "pressure" | "humidity">("temperature");
+  const units = { temperature: "°C", pressure: "hPa", humidity: "%" };
   const chartData = useMemo(
     () =>
       history.map((row) => ({
@@ -65,150 +67,20 @@ export function OverviewPage() {
   );
 
   const lastAlert = anomalies[0] ?? null;
-  const high = anomalies.filter((a) => a.severity === "HIGH" || a.severity === "CRITICAL").length;
-  const med = anomalies.filter((a) => a.severity === "MEDIUM").length;
-  const score = health?.health_score ?? 0;
-
   return (
     <div className="flex flex-col w-full">
-      <section className="bg-surface-card rounded-xl p-3 md:p-space-md shadow-sm mb-3 md:mb-space-lg">
-        <div className="flex items-center justify-between gap-2 mb-3">
-          <div className="min-w-0">
-            <p className="font-headline-md text-[16px] md:text-headline-md text-primary truncate">
-              {latest ? stationDisplayName(latest.station_id) : "No station selected"}
-            </p>
-            <p className="text-[11px] text-on-surface-variant truncate">
-              {latest ? formatTimeUtc(latest.timestamp) : "Open the station monitor to start"}
-            </p>
-          </div>
-          {latest ? (
-            <span className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-success-green/10 text-success-green text-[11px] font-semibold">
-              Latest reading
-            </span>
-          ) : null}
-        </div>
-        <div className="grid grid-cols-3 gap-2">
-          <Metric icon="thermostat" label="Temp" value={formatNumber(latest?.temperature_c)} unit="°C" />
-          <Metric icon="speed" label="Press." value={formatNumber(latest?.pressure_hpa)} unit="hPa" />
-          <Metric icon="humidity_percentage" label="Humid." value={formatNumber(latest?.humidity_pct)} unit="%" />
-        </div>
+      <header className="overview-title">
+        <div><h1>Station overview</h1><p>{latest ? stationDisplayName(latest.station_id) + " · " + formatTimeUtc(latest.timestamp) : "Choose a station to view its latest readings."}</p></div>
+        <div className="dashboard-actions"><Link className="main-action" to="/live">Monitor a station</Link>
+        <button type="button" disabled={busy} onClick={() => void runSampleFault()}>Show sample fault</button></div>
+      </header>
+      {error && <p role="alert">{error}</p>}
+      <section className="overview-metrics" aria-label="Station readings">
+        <Metric icon="thermostat" label="Temperature" value={formatNumber(latest?.temperature_c)} unit="°C" />
+        <Metric icon="speed" label="Pressure" value={formatNumber(latest?.pressure_hpa)} unit="hPa" />
+        <Metric icon="humidity_percentage" label="Humidity" value={formatNumber(latest?.humidity_pct)} unit="%" />
+        <Metric icon="verified" label="Sensor health" value={formatNumber(health?.health_score)} unit="/ 100" />
       </section>
-
-      <section className="flex flex-col md:flex-row md:items-end justify-between gap-space-md mb-space-lg">
-        <div>
-          <h1 className="font-headline-xl text-headline-xl text-primary font-bold tracking-tight">Station overview</h1>
-          <p className="font-body-md text-on-surface-variant max-w-2xl mt-1">
-            Latest temperature, pressure and humidity, plus any alerts from this session.
-          </p>
-        </div>
-        <Link to="/live" className="inline-flex items-center gap-1.5 px-4 py-2 bg-primary text-on-primary min-h-11 justify-center rounded-lg font-semibold">
-          Monitor a station
-        </Link>
-      </section>
-
-      <section className="mb-space-lg bg-surface-container-high/40 rounded-xl p-space-md flex flex-col sm:flex-row sm:items-center justify-between gap-space-md">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-secondary/15 flex items-center justify-center text-secondary">
-            <Icon name="info" className="text-[20px]" />
-          </div>
-          <div>
-            <div className="font-headline-md text-[14px] text-primary font-semibold">Sample fault</div>
-            <p className="font-body-sm text-body-sm text-on-surface-variant">
-              Inspect a demonstration alert and its detector evidence.
-            </p>
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => void runSampleFault()}
-            className="h-9 px-3 rounded-md bg-surface-card font-body-sm font-semibold text-primary shadow-sm disabled:opacity-60"
-          >
-            Show sample fault
-          </button>
-
-        </div>
-      </section>
-
-      {error ? <p className="text-critical-red mb-space-md">{error}</p> : null}
-
-      <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-space-md mb-space-lg">
-        <article className="bg-surface-card rounded-xl p-4 md:p-space-lg shadow-sm flex flex-col justify-between min-h-0 md:min-h-[170px]">
-          <div className="flex items-start justify-between">
-            <div>
-              <span className="font-label-ui text-label-ui uppercase tracking-wider text-on-surface-variant">Health score</span>
-              <div className="mt-1 flex items-baseline gap-2">
-                <span className="font-headline-xl text-headline-xl font-bold text-primary">{health ? score : "—"}</span>
-                <span className="font-label-numeric-sm text-label-numeric-sm text-on-surface-variant font-medium">/ 100</span>
-              </div>
-            </div>
-            <Icon name="verified" className="text-success-green text-[22px]" />
-          </div>
-          <div className="pt-3 mt-3 border-t border-border-subtle">
-            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-success-green/10 text-success-green font-label-ui text-label-ui font-semibold">
-              {health?.trend ?? "NO SCORE THIS SESSION"}
-            </span>
-          </div>
-        </article>
-        <article className="bg-surface-card rounded-xl p-4 md:p-space-lg shadow-sm flex flex-col justify-between min-h-0 md:min-h-[170px]">
-          <div className="flex items-start justify-between">
-            <div>
-              <span className="font-label-ui text-label-ui uppercase tracking-wider text-on-surface-variant">Alerts</span>
-              <div className="mt-1 flex items-baseline gap-2">
-                <span className="font-headline-xl text-headline-xl font-bold text-primary">{alertTotal}</span>
-                <span className="font-body-sm text-body-sm text-on-surface-variant">this session</span>
-              </div>
-            </div>
-            <div className="w-10 h-10 rounded-lg bg-warning-amber/15 text-warning-amber flex items-center justify-center">
-              <Icon name="notification_important" className="text-[22px]" />
-            </div>
-          </div>
-          <div className="pt-3 mt-3 border-t border-border-subtle flex items-center gap-2 flex-wrap">
-            <span className="px-2 py-0.5 rounded bg-critical-red/10 text-critical-red font-label-ui text-[10px] font-semibold">{high} serious</span>
-            <span className="px-2 py-0.5 rounded bg-warning-amber/10 text-warning-amber font-label-ui text-[10px] font-semibold">{med} watch</span>
-          </div>
-        </article>
-        <article className="bg-surface-card rounded-xl p-4 md:p-space-lg shadow-sm flex flex-col justify-between min-h-0 md:min-h-[170px]">
-          <div>
-            <div className="flex items-center justify-between mb-1">
-              <span className="font-label-ui text-label-ui uppercase tracking-wider text-on-surface-variant">Last alert</span>
-            </div>
-            <div className="font-label-numeric-md text-label-numeric-md font-semibold text-primary mt-1">
-              {lastAlert ? formatTimeUtc(lastAlert.timestamp) : "—"}
-            </div>
-            <div className="text-body-sm font-body-sm text-on-surface font-medium truncate mt-0.5">
-              {lastAlert ? anomalyTitle(lastAlert.anomaly_type) : "No stored alert"}
-            </div>
-            <div className="text-body-sm font-body-sm text-on-surface-variant mt-0.5">
-              {lastAlert ? (lastAlert.explanation ?? "").slice(0, 90) : "A healthy city feed is often empty here."}
-            </div>
-          </div>
-          <div className="pt-2 mt-3 border-t border-border-subtle flex items-center justify-between gap-2 font-label-numeric-sm text-label-numeric-sm text-on-surface-variant">
-            <span>{lastAlert ? `Sure: ${formatConfidence(lastAlert.confidence_score)}` : "—"}</span>
-            <Link to="/anomalies" className="text-secondary font-semibold">
-              See alerts →
-            </Link>
-          </div>
-        </article>
-        <article className="bg-surface-card rounded-xl p-4 md:p-space-lg shadow-sm flex flex-col justify-between min-h-0 md:min-h-[170px]">
-          <div className="flex items-start justify-between">
-            <div>
-              <span className="font-label-ui text-label-ui uppercase tracking-wider text-on-surface-variant">Last update</span>
-              <div className="mt-1 flex items-baseline gap-2">
-                <span className="font-headline-xl text-headline-xl font-bold text-primary">{latest ? formatAge(latest.timestamp) : "—"}</span>
-              </div>
-            </div>
-            <div className="w-10 h-10 rounded-lg bg-surface-container-high text-primary flex items-center justify-center">
-              <Icon name="hub" className="text-[20px]" />
-            </div>
-          </div>
-          <div className="pt-3 mt-3 border-t border-border-subtle">
-            <span className="font-label-numeric-sm text-label-numeric-sm text-on-surface-variant">Last observation for this station</span>
-          </div>
-        </article>
-      </section>
-
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-lg mb-space-lg">
         <div className="lg:col-span-8 bg-surface-card rounded-xl p-space-lg shadow-sm">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-space-md">
@@ -219,7 +91,8 @@ export function OverviewPage() {
                   {latest ? stationDisplayName(latest.station_id) : "NO DATA"}
                 </span>
               </div>
-              <p className="font-body-sm text-body-sm text-on-surface-variant">Temperature, pressure and humidity from this session</p>
+              <div className="channel-picker" aria-label="Chart measurement">{(["temperature","pressure","humidity"] as const).map((name) =>
+                <button key={name} aria-pressed={channel === name} onClick={() => setChannel(name)}>{name[0].toUpperCase() + name.slice(1)}</button>)}</div>
             </div>
           </div>
           <div className="w-full h-52 bg-surface-canvas rounded-lg p-3">
@@ -228,33 +101,22 @@ export function OverviewPage() {
                 <LineChart data={chartData}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#dce9ff" />
                   <XAxis dataKey="time" stroke="#43474d" minTickGap={28} />
-                  <YAxis stroke="#43474d" />
+                  <YAxis domain={["auto","auto"]} />
                   <Tooltip />
-                  <Line type="monotone" dataKey="temperature" stroke="#0060a9" strokeWidth={2.5} dot={false} />
-                  <Line type="monotone" dataKey="pressure" stroke="#2aa99d" strokeWidth={2} dot={false} />
-                  <Line type="monotone" dataKey="humidity" stroke="#819aba" strokeWidth={1.5} dot={false} />
+                  <Line type="monotone" dataKey={channel} name={channel + " (" + units[channel] + ")"} stroke="#0060a9" strokeWidth={2.5} dot={chartData.length === 1} />
                 </LineChart>
               </ResponsiveContainer>
             ) : (
               <p className="font-body-sm text-on-surface-variant p-4">Open the station monitor to view readings.</p>
             )}
           </div>
-          <div className="flex flex-wrap items-center gap-space-md pt-space-md font-body-sm">
-            <LegendDot color="bg-secondary" label="Temperature (°C)" />
-            <LegendDot color="bg-on-tertiary-container" label="Pressure (hPa)" />
-            <LegendDot color="bg-on-primary-container" label="Humidity (%)" />
-          </div>
         </div>
         <div className="lg:col-span-4 bg-surface-card rounded-xl p-space-lg shadow-sm">
-          <div className="flex items-center justify-between mb-space-md">
-            <h2 className="font-headline-md text-headline-md text-primary font-semibold">What checks each reading</h2>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-success-green/10 text-success-green font-label-ui text-label-ui">Detection</span>
-          </div>
-          <ul className="space-y-3 font-body-sm text-body-sm text-on-surface-variant">
-            <li>Simple rules for jumps, stuck values, and missing data</li>
-            <li>Temperature vs humidity should make sense together</li>
-            <li>Isolation Forest: {modelLoaded === null ? "status unavailable" : modelLoaded ? "loaded" : "unavailable"}</li>
-          </ul>
+          <h2>Station status</h2>
+          <dl className="station-status"><div><dt>Alerts</dt><dd>{alertTotal}</dd></div>
+          <div><dt>Latest alert</dt><dd>{lastAlert ? anomalyTitle(lastAlert.anomaly_type) : "None recorded"}</dd></div>
+          <div><dt>Health trend</dt><dd>{health?.trend ?? "Awaiting readings"}</dd></div>
+          <div><dt>Isolation Forest</dt><dd>{modelLoaded === null ? "Checking" : modelLoaded ? "Loaded" : "Unavailable"}</dd></div></dl>
         </div>
       </div>
 
@@ -316,15 +178,6 @@ function Metric({ icon, label, value, unit }: { icon: string; label: string; val
           <span className="font-label-numeric-sm text-[10px] text-on-surface-variant">{unit}</span>
         </div>
       </div>
-    </div>
-  );
-}
-
-function LegendDot({ color, label }: { color: string; label: string }) {
-  return (
-    <div className="flex items-center gap-2">
-      <span className={`w-3 h-0.5 ${color} rounded-full`} />
-      <span className="text-on-surface font-medium">{label}</span>
     </div>
   );
 }

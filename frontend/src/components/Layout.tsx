@@ -59,9 +59,9 @@ export function Layout() {
   const source = dataSourceKind(station);
 
   return (
-    <div className="relative font-body-md text-on-surface antialiased min-h-screen overflow-x-hidden">
+    <div className="dashboard relative font-body-md text-on-surface antialiased min-h-screen overflow-x-hidden">
       <div className="page-sky" aria-hidden="true" />
-      <header className="sticky top-0 z-50 bg-white border-b border-border-subtle">
+      <header className="dashboard-header sticky top-0 z-50 bg-white border-b border-border-subtle">
         <div className="h-[72px] px-3 sm:px-5 flex items-center justify-between gap-3">
           <Link className="flex items-center gap-2.5 min-w-0" to="/" aria-label="SkyGuard AI home">
             <img

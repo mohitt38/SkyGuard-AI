@@ -11,7 +11,7 @@ import {
   YAxis,
 } from "recharts";
 
-import { AlertBanner } from "../components/AlertBanner";
+
 import { AnomalyCard } from "../components/AnomalyCard";
 import { Icon } from "../components/Icon";
 import { api } from "../services/api";
@@ -138,7 +138,7 @@ export function LiveMonitorPage() {
       if (token !== generation.current) return;
       selectStation(result.observation.station_id);
       applyReading(result);
-      setMessage(mode === "fault" ? "Demonstration reading from the sample fault station." : "City weather received.");
+      setMessage(mode === "fault" ? null : "City weather received.");
     } catch (err) {
       if (token === generation.current) setMessage((err as Error).message);
     } finally {
@@ -179,7 +179,7 @@ export function LiveMonitorPage() {
   return (
     <div className="flex flex-col w-full">
       <section className="bg-surface-card rounded-xl p-space-md shadow-sm mb-space-lg">
-        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-space-md">
+        <div className="live-header">
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="font-headline-xl text-[24px] sm:text-headline-xl text-primary font-bold tracking-tight">Live</h1>
@@ -188,13 +188,13 @@ export function LiveMonitorPage() {
               </span>
             </div>
             <p className="font-body-md text-on-surface-variant mt-1 max-w-3xl">
-              Fetch city weather, show a sample fault, or play a saved series. Numbers, chart and alerts stay here.
+              Monitor a station or replay saved observations.
             </p>
             <p className="font-label-numeric-sm text-on-surface-variant mt-1">
               {latestObs ? formatTimeUtc(latestObs.timestamp) : "Waiting for a reading"}
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="live-controls">
             <label className="flex flex-col text-xs font-semibold text-primary">
               Station or replay
               <select aria-label="Station or replay" disabled={busy || playing} value={station}
@@ -205,25 +205,26 @@ export function LiveMonitorPage() {
                   <option key={id} value={id}>{stationDisplayName(id)}</option>)}
               </select>
             </label>
+            <label>City
             <input
               className="h-9 w-[140px] px-3 rounded-md bg-surface-container-low border border-border-subtle font-body-md text-on-surface"
               value={city}
               onChange={(e) => setCity(e.target.value)}
               placeholder="City"
               aria-label="City for live weather"
-            />
+            /></label>
             <button type="button" disabled={busy || playing} className="h-9 px-3 rounded-md bg-primary text-on-primary font-semibold text-[13px] disabled:opacity-60" onClick={() => void getReading("city")}>
               Get city weather
             </button>
             <button type="button" disabled={busy || playing} className="h-9 px-3 rounded-md bg-primary-container text-on-primary font-semibold text-[13px] disabled:opacity-60" onClick={() => void getReading("fault")}>
               Show sample fault
             </button>
-            <button type="button" disabled={busy || playing} className="h-9 px-3 rounded-md bg-surface-container-low text-primary font-semibold text-[13px] disabled:opacity-60" onClick={() => void startReplay()}>
+            {!playing && <button type="button" disabled={busy} className="h-9 px-3 rounded-md bg-surface-container-low text-primary font-semibold text-[13px] disabled:opacity-60" onClick={() => void startReplay()}>
               Play saved series
-            </button>
-            <button type="button" disabled={!playing} className="h-9 px-3 rounded-md bg-surface-card border border-border-subtle text-on-surface font-semibold text-[13px] disabled:opacity-60" onClick={() => void stopReplay()}>
-              Stop
-            </button>
+            </button>}
+            {playing && <button type="button" className="h-9 px-3 rounded-md bg-surface-card border border-border-subtle text-on-surface font-semibold text-[13px] disabled:opacity-60" onClick={() => void stopReplay()}>
+              Stop replay
+            </button>}
           </div>
         </div>
       </section>
@@ -249,7 +250,7 @@ export function LiveMonitorPage() {
 
       {latestAlert ? (
         <div className="mb-space-lg space-y-space-md">
-          <AlertBanner anomaly={latestAlert} />
+          <span className="sr-only" role="status">Alert raised</span>
           <AnomalyCard anomaly={latestAlert} />
         </div>
       ) : latestObs?.is_anomaly ? (

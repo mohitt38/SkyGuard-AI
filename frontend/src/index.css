@@ -1371,3 +1371,80 @@ code {
     transform: none;
   }
 }
+
+/* Shared reading widths, controls and typography for the station dashboard. */
+.dashboard { background: #f2f6fa; }
+.dashboard .page-sky { display: none; }
+.dashboard main, .dashboard-header > div, .dashboard-header nav {
+  max-width: 1240px; margin-inline: auto; padding-inline: clamp(16px, 3vw, 36px);
+}
+.dashboard main { padding-block: 24px 48px; }
+.dashboard-header img.brand-logo { height: 44px !important; }
+.dashboard main :is(section, article, header, form, .grid > *) { min-width: 0; }
+.dashboard main h1 { font-size: clamp(26px, 3vw, 34px); line-height: 1.18; }
+.dashboard main h2 { font-size: 20px; line-height: 1.35; }
+.dashboard main h3 { font-size: 16px; line-height: 1.4; }
+.dashboard main p, .dashboard main dd, .dashboard main li { line-height: 1.55; overflow-wrap: anywhere; }
+.dashboard main .bg-surface-card.rounded-xl { border: 1px solid #dbe4ed; }
+.dashboard :is(button, input, select, nav a) {
+  min-height: 44px; font-size: 14px; text-transform: none; letter-spacing: normal;
+}
+.dashboard nav a { display: inline-flex; align-items: center; }
+.dashboard :is(button, a, input, select, summary):focus-visible { outline: 3px solid #377dc2; outline-offset: 2px; }
+.dashboard input, .dashboard select { min-width: 0; }
+.dashboard main .overflow-x-auto { max-width: 100%; }
+.dashboard table { font-size: 14px; line-height: 1.5; }
+.dashboard th { white-space: nowrap; text-transform: none; font-size: 13px; }
+.dashboard main .font-label-ui { text-transform: none; letter-spacing: normal; }
+.live-header { padding: 6px; }
+.live-controls {
+  display: grid; grid-template-columns: minmax(175px,1.4fr) minmax(140px,1fr) repeat(3,auto);
+  align-items: end; gap: 12px; border-top: 1px solid #dbe4ed; padding-top: 16px; margin-top: 16px;
+}
+.live-controls label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
+.live-controls :is(input,select) { width: 100%; background: white; font-weight: 400; }
+.live-controls button { padding-inline: 16px; }
+.dashboard main .text-warning-amber { color: #835016; }
+.dashboard main .text-critical-red { color: #a62e39; }
+@media (min-width: 950px) {
+  .dashboard-header { display: flex; justify-content: space-between; align-items: center;
+    padding-inline: max(36px, calc((100vw - 1168px)/2)); gap: 24px; }
+  .dashboard-header > div, .dashboard-header nav { padding: 0; margin: 0; }
+  .dashboard-header > div { flex: 1; height: 68px; }
+  .dashboard-header > div > div > .hidden { display: none; }
+  .dashboard-header nav { height: auto; }
+}
+@media (max-width: 900px) {
+  .live-controls { grid-template-columns: repeat(6,minmax(0,1fr)); }
+  .live-controls label { grid-column: span 3; }
+  .live-controls button { grid-column: span 2; }
+}
+@media (max-width: 580px) {
+  .dashboard main { padding-block: 16px 32px; }
+  .dashboard-header > div { height: 54px; }
+  .dashboard input, .dashboard select { font-size: 16px; }
+  .live-controls { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+  .live-controls label, .live-controls button { grid-column: auto; }
+  .live-controls label:first-child { grid-column: 1 / -1; }
+  .live-controls button { padding-inline: 8px; }
+  .dashboard main table { min-width: 480px; }
+}
+
+.dashboard main :is(.font-label-ui,.font-label-numeric-sm, th) {font-size:13px; line-height:1.45}
+.dashboard main td {font-size:14px;line-height:1.5}
+.overview-title,.dashboard-actions {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.overview-title {margin:4px 0 22px}
+.overview-title h1 {font-weight:700;color:#112e49}
+.overview-title p {margin-top:5px;color:#47576a}
+.dashboard-actions a,.dashboard-actions button,.channel-picker button {display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:1px solid #bac9d5;border-radius:8px;background:white;color:#17324d;font-size:14px;font-weight:600}
+.dashboard-actions .main-action,.channel-picker button[aria-pressed=true] {color:white;background:#173e65;border-color:#173e65}
+.dashboard-actions button:hover,.channel-picker button:hover {background:#e7eff8;color:#17324d}
+.overview-metrics {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:12px;background:white;border:1px solid #dbe4ed;border-radius:10px;margin-bottom:20px}
+.overview-metrics>div {background:white}
+.overview-metrics .font-label-numeric-lg,.dashboard .live-header + section .font-label-numeric-lg {font-size:24px}
+.station-status>div {display:flex;justify-content:space-between;gap:16px;border-top:1px solid #e2e8f0;padding:12px 0}
+.station-status {margin-top:12px}
+.station-status dd {text-align:right;font-weight:600}
+.channel-picker {display:flex;gap:4px;flex-wrap:wrap;margin-top:12px}
+.channel-picker button {padding-inline:10px}
+@media(max-width:600px){.overview-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.overview-title{align-items:flex-start}.dashboard-actions{justify-content:flex-start}.channel-picker button{padding-inline:8px}}

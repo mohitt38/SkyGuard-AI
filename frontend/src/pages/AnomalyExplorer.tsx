@@ -28,12 +28,12 @@ export function AnomalyExplorerPage() {
     return date.toISOString();
   }
 
-  async function load(nextStation = station, nextStart = start, nextEnd = end) {
+  async function load(nextStation = station, nextStart = start, nextEnd = end, nextType = type, nextSeverity = severity) {
     setError(null);
     const res = await api.anomalies({
       station_id: nextStation || undefined,
-      anomaly_type: type || undefined,
-      severity: severity || undefined,
+      anomaly_type: nextType || undefined,
+      severity: nextSeverity || undefined,
       start: toIso(nextStart),
       end: toIso(nextEnd),
       limit: 50,
@@ -73,33 +73,11 @@ export function AnomalyExplorerPage() {
 
   return (
     <div className="flex flex-col w-full">
-      <div className="w-full bg-surface-card rounded-xl p-space-md shadow-sm mb-space-lg">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
-          <div className="flex items-center gap-space-md">
-            <div className="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-primary">
-              <Icon name="nest_multi_room" className="text-[22px]" />
-            </div>
-            <div>
-              <div className="flex items-center gap-space-xs">
-                <span className="font-headline-md text-headline-md text-primary">{station ? stationDisplayName(station) : "All stations"}</span>
-                <span className="px-2 py-0.5 rounded-full bg-success-green/10 text-success-green font-label-ui text-label-ui uppercase ml-1">
-                  This session
-                </span>
-              </div>
-              <p className="font-body-sm text-body-sm text-on-surface-variant">{station || "No station selected"}</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="flex flex-col md:flex-row md:items-end justify-between mb-space-lg gap-space-md">
+      <div className="mb-space-lg">
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="px-2 py-0.5 rounded bg-surface-container font-label-ui text-label-ui text-primary uppercase">Alerts</span>
-          </div>
           <h1 className="font-headline-xl text-[26px] sm:text-headline-xl text-primary tracking-tight">Alerts</h1>
           <p className="font-body-md text-on-surface-variant max-w-3xl">
-            Filter alerts from this session. First get city weather or show a sample fault on Live.
+            Filter station alerts and inspect the evidence for a reading.
           </p>
         </div>
       </div>
@@ -166,7 +144,7 @@ export function AnomalyExplorerPage() {
             </span>
           </div>
           <div className="flex items-center gap-space-sm">
-            <button type="button" className="h-9 px-3 rounded-md bg-surface-container-low text-on-surface-variant font-semibold text-[13px]" onClick={() => { setType(""); setSeverity(""); setStation(""); setStart(""); setEnd(""); void load("", "", ""); }}>
+            <button type="button" className="h-9 px-3 rounded-md bg-surface-container-low text-on-surface-variant font-semibold text-[13px]" onClick={() => { setType(""); setSeverity(""); setStation(""); setStart(""); setEnd(""); void load("", "", "", "", ""); }}>
               Clear
             </button>
             <button type="submit" className="h-9 px-3 rounded-md bg-primary text-on-primary font-semibold text-[13px] flex items-center gap-1">
@@ -257,9 +235,9 @@ export function AnomalyExplorerPage() {
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-1">
-      <label className="font-label-ui text-label-ui text-on-surface-variant uppercase">{label}</label>
+    <label className="flex flex-col gap-1">
+      <span className="font-label-ui text-label-ui text-on-surface-variant uppercase">{label}</span>
       {children}
-    </div>
+    </label>
   );
 }

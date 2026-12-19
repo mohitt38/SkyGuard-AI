@@ -8,7 +8,7 @@ SkyGuard helps an operator decide whether a temperature, pressure or relative hu
 2. Read temperature (°C), atmospheric pressure (hPa) and relative humidity (%). Timestamps carry an explicit UTC offset when sent to the browser. The current alert belongs to the latest displayed observation. Older alerts remain in **Recent alerts**. Red dashed chart markers identify persisted flagged timestamps, including dropouts.
 3. Open an alert to inspect its probable category, severity, confidence score, raw values, detector evidence and suggested estimates. The alert card leads with a finding from the detector that identified the probable category. Expand **Full detector explanation** to inspect the detailed findings. The card reports whether Isolation Forest evaluated that particular observation, skipped incomplete input or was unavailable. Estimates are stored separately from raw data.
 4. Use **Show sample fault** for a demonstration of an isolated 55.4 °C reading. **Get city weather** uses a named city, or browser location when the city field is empty. This path uses OpenWeather with Open-Meteo context. City/grid observations and generated demonstration readings have distinct source labels.
-5. Choose **Play saved series** to replay the sample station. Every run receives a unique station identity. **Stop** ends playback in this browser. Already ingested observations, alerts and health snapshots remain available in the station list for the lifetime of the configured database.
+5. Choose **Play saved series** to replay the sample station. Every run receives a unique station identity. **Stop** ends playback in this browser. Already ingested observations, alerts and health snapshots remain available from the database. The browser also saves its own returned results in IndexedDB so a reload can restore that visitor’s demo history.
 
 ## How a reading moves through the system
 
@@ -22,7 +22,7 @@ Four layers contribute to the weighted score. The defaults are 0.30 for rules, 0
 
 The web monitor obtains a session from POST /api/v1/replay/session, then submits each row through the same observation API as other inputs. It waits for each response before advancing. This lets the presentation website replay without a long-lived background process or WebSocket. Outside playback, the monitor refreshes its selected station approximately every four seconds. GET /api/v1/sensors enumerates saved runs. The separate background replay and WebSocket APIs remain available for local clients.
 
-SQLite is the default local store. The Vercel configuration uses a temporary, instance-local SQLite file unless SKYGUARD_DATABASE_URL is configured with a persistent database. Different function instances or a cold start can therefore lose access to earlier demo history. A shared persistent database is needed for long-term monitoring across instances.
+SQLite is the default local store. The Vercel configuration uses a temporary, instance-local SQLite file unless SKYGUARD_DATABASE_URL is configured with a persistent database. Different function instances or a cold start can therefore lose access to earlier demo history. The dashboard merges the current API results with its own stored readings by station and UTC timestamp. Clearing browser storage removes this device’s copy. A shared persistent database is needed for long-term monitoring across instances and devices.
 
 ## Presentation model and evidence
 

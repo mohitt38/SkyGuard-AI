@@ -53,6 +53,11 @@ class IngestResponse(BaseModel):
     processing_ms: float
 
 
+class WeatherResponse(IngestResponse):
+    recent_observations: list[ObservationOut]
+    recent_anomalies: list[AnomalyEventOut]
+
+
 class BatchIngestResponse(BaseModel):
     accepted: int
     duplicates: int

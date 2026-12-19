@@ -281,7 +281,7 @@ export function OverviewPage() {
             <tbody>
               {anomalies.length ? (
                 anomalies.map((row) => (
-                  <tr key={row.id} className="border-b border-border-subtle">
+                  <tr key={row.timestamp} className="border-b border-border-subtle">
                     <td className="py-3.5 px-3 font-label-numeric-sm">{formatTimeUtc(row.timestamp)}</td>
                     <td className="py-3.5 px-3 font-label-ui text-label-ui">{severityLabel(row.severity)}</td>
                     <td className="py-3.5 px-3 font-body-sm">{anomalyTitle(row.anomaly_type)}</td>

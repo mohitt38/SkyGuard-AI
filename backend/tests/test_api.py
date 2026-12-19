@@ -57,3 +57,14 @@ def test_evaluation_missing(client, monkeypatch) -> None:
     response = client.get("/api/v1/evaluation/summary")
     assert response.status_code == 404
     assert "evaluate.py" in response.json()["detail"]
+
+
+def test_demo_response_contains_recoverable_station_history(client) -> None:
+    result = client.post("/api/v1/weather/demo-fault")
+    assert result.status_code == 201
+    data = result.json()
+    assert len(data["recent_observations"]) == 9
+    assert data["recent_observations"][0] == data["observation"]
+    assert data["anomaly"] in data["recent_anomalies"]
+    assert client.get("/api/v1/sensors/UNKNOWN/health?optional=true").json() is None
+    assert client.get("/api/v1/sensors/UNKNOWN/health").status_code == 404

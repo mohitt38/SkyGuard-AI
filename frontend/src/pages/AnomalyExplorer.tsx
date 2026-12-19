@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 
 import { AnomalyCard } from "../components/AnomalyCard";
 import { Icon } from "../components/Icon";
+import { readingKey } from "../services/stationHistory";
 import { api } from "../services/api";
 import type { AnomalyEvent } from "../types/api";
 import { anomalyTitle, formatConfidence, formatTimeUtc, severityLabel } from "../utils/format";
@@ -16,7 +17,7 @@ export function AnomalyExplorerPage() {
   const [type, setType] = useState("");
   const [severity, setSeverity] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [start, setStart] = useState("");
   const [end, setEnd] = useState("");
 
@@ -40,8 +41,8 @@ export function AnomalyExplorerPage() {
     setItems(res.items);
     setTotal(res.total);
     setSelectedId((current) => {
-      if (current && res.items.some((item) => item.id === current)) return current;
-      return res.items[0]?.id ?? null;
+      if (current && res.items.some((item) => readingKey(item) === current)) return current;
+      return res.items[0] ? readingKey(res.items[0]) : null;
     });
   }
 
@@ -68,7 +69,7 @@ export function AnomalyExplorerPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const selected = items.find((item) => item.id === selectedId) ?? items[0] ?? null;
+  const selected = items.find((item) => readingKey(item) === selectedId) ?? items[0] ?? null;
 
   return (
     <div className="flex flex-col w-full">
@@ -201,11 +202,11 @@ export function AnomalyExplorerPage() {
               </thead>
               <tbody>
                 {items.map((item) => {
-                  const active = item.id === selectedId;
+                  const active = readingKey(item) === selectedId;
                   return (
                     <tr
-                      key={item.id}
-                      onClick={() => setSelectedId(item.id)}
+                      key={readingKey(item)}
+                      onClick={() => setSelectedId(readingKey(item))}
                       className={active ? "bg-secondary-fixed/30 cursor-pointer" : "hover:bg-surface-canvas cursor-pointer"}
                     >
                       <td className="py-3.5 px-3 font-label-numeric-sm text-label-numeric-sm text-primary font-semibold">{formatTimeUtc(item.timestamp)}</td>

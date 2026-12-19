@@ -39,6 +39,7 @@ def create_observation(payload: ObservationCreate, db: Session = Depends(db_sess
         result = ingest_observation(db, payload)
     except DuplicateObservationError as exc:
         raise SkyguardError(exc.message, status_code=409) from exc
+    db.commit()
     _broadcast(result)
     return result
 

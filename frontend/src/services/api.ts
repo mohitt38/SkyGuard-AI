@@ -1,3 +1,4 @@
+import { mergeHistory, remember, savedAlerts, savedHealth, savedReadings, savedStations } from "./stationHistory";
 import type {
   AnomalyEvent,
   EvaluationSummary,
@@ -43,22 +44,50 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 export const api = {
   health: () => request<{ status: string; model_loaded: boolean }>("/health"),
-  stations: () => request<string[]>("/api/v1/sensors"),
+  stations: async () => {
+    const [server, saved] = await Promise.all([request<string[]>("/api/v1/sensors"), savedStations()]);
+    return [...new Set([...server, ...saved])];
+  },
   replaySession: () =>
     request<Array<Omit<Observation, "id" | "ingestion_status">>>("/api/v1/replay/session", { method: "POST" }),
-  observations: (stationId?: string) =>
-    request<{ items: Observation[]; total: number }>(
-      `/api/v1/observations?limit=200${stationId ? `&station_id=${encodeURIComponent(stationId)}` : ""}`,
-    ),
-  anomalies: (params: Record<string, string | number | undefined> = {}) => {
+  observations: async (stationId?: string) => {
+    const query = new URLSearchParams({ limit: "200" });
+    if (stationId) query.set("station_id", stationId);
+    const [remote, saved] = await Promise.all([
+      request<{ items: Observation[]; total: number }>("/api/v1/observations?" + query),
+      savedReadings(stationId),
+    ]);
+    return mergeHistory(remote, saved, 200);
+  },
+  anomalies: async (params: Record<string, string | number | undefined> = {}) => {
     const query = new URLSearchParams();
     Object.entries(params).forEach(([key, value]) => {
       if (value !== undefined && value !== "") query.set(key, String(value));
     });
-    return request<{ items: AnomalyEvent[]; total: number }>(`/api/v1/anomalies?${query}`);
+    const [remote, local] = await Promise.all([
+      request<{ items: AnomalyEvent[]; total: number }>("/api/v1/anomalies?" + query),
+      savedAlerts(params.station_id ? String(params.station_id) : undefined),
+    ]);
+    const saved = local.filter((event) =>
+      (!params.anomaly_type || event.anomaly_type === params.anomaly_type) &&
+      (!params.severity || event.severity === params.severity) &&
+      (!params.min_confidence || event.confidence_score >= Number(params.min_confidence)) &&
+      (!params.start || Date.parse(event.timestamp) >= Date.parse(String(params.start))) &&
+      (!params.end || Date.parse(event.timestamp) <= Date.parse(String(params.end)))
+    );
+    return mergeHistory(remote, saved, Number(params.limit ?? 200));
   },
-  healthFor: (stationId: string) =>
-    request<SensorHealth>(`/api/v1/sensors/${encodeURIComponent(stationId)}/health`),
+  healthFor: async (stationId: string) => {
+    const cached = await savedHealth(stationId);
+    const remote = await request<SensorHealth | null>(
+      "/api/v1/sensors/" + encodeURIComponent(stationId) + "/health" + (cached ? "?optional=true" : ""),
+    );
+    if (!remote && !cached) throw new Error("No health history for this station.");
+    if (!remote || (cached?.window_end && remote.window_end && Date.parse(cached.window_end) > Date.parse(remote.window_end))) {
+      return cached!;
+    }
+    return remote;
+  },
   timeline: (stationId: string) =>
     request<{ station_id: string; points: TimelinePoint[] }>(
       `/api/v1/sensors/${encodeURIComponent(stationId)}/timeline?limit=2000`,
@@ -75,16 +104,16 @@ export const api = {
     request<IngestResponse>("/api/v1/observations", {
       method: "POST",
       body: JSON.stringify(payload),
-    }),
+    }).then(remember),
   fetchLiveWeather: (payload?: { latitude?: number; longitude?: number; city?: string }) =>
     request<IngestResponse>("/api/v1/weather/live", {
       method: "POST",
       body: JSON.stringify(payload ?? {}),
-    }),
+    }).then(remember),
   showSampleFault: () =>
     request<IngestResponse>("/api/v1/weather/demo-fault", {
       method: "POST",
-    }),
+    }).then(remember),
 };
 
 export function websocketUrl(): string {

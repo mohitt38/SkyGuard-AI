@@ -106,16 +106,22 @@ export function LiveMonitorPage() {
 
   function applyReading(result: IngestResponse) {
     const row = result.observation;
-    setHistory((previous) => [...previous.filter((item) => item.station_id === row.station_id && item.id !== row.id), row].slice(-200));
-    if (result.anomaly) {
+    if (result.recent_observations) {
+      setHistory([...result.recent_observations].reverse());
+    } else {
+      setHistory((previous) => [...previous.filter((item) => item.station_id === row.station_id && item.timestamp !== row.timestamp), row].slice(-200));
+    }
+    if (result.recent_anomalies) {
+      setAlerts(result.recent_anomalies.slice(0, 12));
+    } else if (result.anomaly) {
       const event = result.anomaly;
-      setAlerts((previous) => [event, ...previous.filter((item) => item.station_id === row.station_id && item.id !== event.id)].slice(0, 12));
+      setAlerts((previous) => [event, ...previous.filter((item) => item.station_id === row.station_id && item.timestamp !== event.timestamp)].slice(0, 12));
     }
     setHealth(result.sensor_health);
   }
 
   const latestObs = history[history.length - 1] ?? null;
-  const latestAlert = latestObs ? alerts.find((event) => event.observation_id === latestObs.id && event.station_id === station) : null;
+  const latestAlert = latestObs ? alerts.find((event) => event.timestamp === latestObs.timestamp && event.station_id === station) : null;
   const source = dataSourceKind(station);
   const chartData = useMemo(() => history.map((row) => ({
     time: row.timestamp, temperature: row.temperature_c,
@@ -332,7 +338,7 @@ export function LiveMonitorPage() {
             <tbody>
               {alerts.length ? (
                 alerts.map((row) => (
-                  <tr key={row.id} className="border-b border-border-subtle">
+                  <tr key={row.timestamp} className="border-b border-border-subtle">
                     <td className="py-3 px-3 font-label-numeric-sm">{formatTimeUtc(row.timestamp)}</td>
                     <td className="py-3 px-3 font-body-sm">{anomalyTitle(row.anomaly_type)}</td>
                     <td className="py-3 px-3 font-label-ui text-label-ui">{severityLabel(row.severity)}</td>

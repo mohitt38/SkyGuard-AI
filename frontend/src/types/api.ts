@@ -49,6 +49,8 @@ export interface IngestResponse {
   sensor_health: SensorHealth | null;
   processing_ms: number;
   mode?: string;
+  recent_observations?: Observation[];
+  recent_anomalies?: AnomalyEvent[];
 }
 
 export interface TimelinePoint {

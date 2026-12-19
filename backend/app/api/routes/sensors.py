@@ -20,8 +20,8 @@ def list_stations(db: Session = Depends(db_session)) -> list[str]:
     return list(db.scalars(query))
 
 
-@router.get("/{station_id}/health", response_model=HealthOut)
-def get_health(station_id: str, db: Session = Depends(db_session)) -> HealthOut:
+@router.get("/{station_id}/health", response_model=HealthOut | None)
+def get_health(station_id: str, db: Session = Depends(db_session), optional: bool = False) -> HealthOut | None:
     snap = db.scalar(
         select(SensorHealthSnapshot)
         .where(SensorHealthSnapshot.station_id == station_id)
@@ -30,6 +30,8 @@ def get_health(station_id: str, db: Session = Depends(db_session)) -> HealthOut:
     if snap is None:
         exists = db.scalar(select(Observation).where(Observation.station_id == station_id).limit(1))
         if exists is None:
+            if optional:
+                return None
             raise NotFoundError(f"No observations for station {station_id}")
         computed = health_for_station(db, station_id, datetime.now(UTC))
         return HealthOut(

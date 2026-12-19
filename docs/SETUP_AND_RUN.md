@@ -302,4 +302,4 @@ The repo root is the Vercel project. `api/index.py` serves FastAPI. `vercel.json
 
 Set `OPENWEATHER_API_KEY` only in the Vercel project secrets (and in a local gitignored `.env`). Never commit it.
 
-Honest limits on this host: SQLite under `/tmp` can reset; Isolation Forest is often not loaded; WebSocket streaming is not reliable. For a viva, keep a laptop localhost backup.
+The presentation deployment includes the trained model and its matching evaluation in `data/release`. Check `/health` for model readiness and compare the version at `/api/v1/model/info` with `model_version` at `/api/v1/evaluation/summary`. Browser replay uses ordinary HTTP ingestion requests. SQLite under `/tmp` is temporary and local to each function instance. For a persistent presentation history, use the local application or configure a shared database. See [PROJECT.md](../PROJECT.md) for the full workflow.

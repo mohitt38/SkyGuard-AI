@@ -356,6 +356,8 @@ See `docs/ASSUMPTIONS_AND_LIMITATIONS.md`. Highlights:
 
 ---
 
+The December presentation release adds isolated replay sessions, a station selector, UTC timestamps on API responses and a version-matched model and evaluation bundle. The local WebSocket replay API remains available. The browser paces HTTP requests so hosted replay works across short-lived requests. See [PROJECT.md](../PROJECT.md).
+
 ## 17. Assumptions
 
 | ID | Assumption | Class |

@@ -5,10 +5,9 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
-from app.utils.time import UtcTimestamp
-
 from app.schemas.anomaly import AnomalyEventOut
 from app.schemas.health import HealthOut
+from app.utils.time import UtcTimestamp
 
 
 class ObservationCreate(BaseModel):

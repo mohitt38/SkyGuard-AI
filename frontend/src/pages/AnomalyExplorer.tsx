@@ -1,9 +1,10 @@
 import { useEffect, useState, type ReactNode } from "react";
 
+import { AnomalyCard } from "../components/AnomalyCard";
 import { Icon } from "../components/Icon";
 import { api } from "../services/api";
 import type { AnomalyEvent } from "../types/api";
-import { anomalyTitle, formatConfidence, formatNumber, formatTimeUtc, severityLabel } from "../utils/format";
+import { anomalyTitle, formatConfidence, formatTimeUtc, severityLabel } from "../utils/format";
 import { isLiveStation, readLiveStation } from "../utils/liveStation";
 import { stationDisplayName } from "../utils/station";
 
@@ -241,36 +242,9 @@ export function AnomalyExplorerPage() {
           </div>
         </div>
 
-        <div className="xl:col-span-5 bg-surface-card rounded-xl p-space-lg shadow-sm">
+        <div className="xl:col-span-5">
           {selected ? (
-            <>
-              <div className="flex items-start justify-between mb-space-md">
-                <div>
-                  <span className="font-label-ui text-label-ui text-on-surface-variant uppercase">
-                    {severityLabel(selected.severity)} · {formatConfidence(selected.confidence_score)}
-                  </span>
-                  <h2 className="font-headline-lg text-headline-lg text-primary">{anomalyTitle(selected.anomaly_type)}</h2>
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-space-md mb-space-md">
-                <div className="bg-critical-red/5 rounded-lg p-space-md">
-                  <span className="font-label-ui text-label-ui uppercase text-on-surface-variant">This reading</span>
-                  <div className="font-label-numeric-lg text-primary">{formatNumber(selected.temperature_c)} °C</div>
-                </div>
-                <div className="bg-surface-container-low rounded-lg p-space-md">
-                  <span className="font-label-ui text-label-ui uppercase text-on-surface-variant">Suggested estimate</span>
-                  <div className="font-label-numeric-lg text-primary">{formatNumber(selected.suggested_temperature)} °C</div>
-                  <div className="font-body-sm text-on-surface-variant">{selected.correction_method ?? "estimated"}</div>
-                </div>
-              </div>
-              <p className="font-body-md text-body-md text-on-surface mb-space-md">{selected.explanation}</p>
-              <div className="font-label-ui text-label-ui uppercase text-on-surface-variant mb-1">What flagged it</div>
-              <ul className="font-body-sm text-on-surface-variant list-disc pl-4">
-                {Object.keys(selected.detector_evidence ?? {}).map((d) => (
-                  <li key={d}>{d}</li>
-                ))}
-              </ul>
-            </>
+            <AnomalyCard anomaly={selected} />
           ) : (
             <p className="font-body-sm text-on-surface-variant">Select a row. Fetch city weather or show a sample fault first.</p>
           )}

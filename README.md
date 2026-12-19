@@ -119,6 +119,8 @@ Start with [PROJECT.md](PROJECT.md) for the station-monitor workflow, release mo
 | IEEE-style conference manuscript | [DOCX](Submission/SkyGuard%20AI%20IEEE%20Conference%20Paper.docx) | [PDF](Submission/SkyGuard%20AI%20IEEE%20Conference%20Paper.pdf) |
 
 
+Reproduce the paper?s detector comparison with python scripts/evaluate_detector_comparison.py from the project environment.
+
 | Doc | Purpose |
 | --- | --- |
 | [docs/CONTEXT.md](docs/CONTEXT.md) | **Source of truth** |

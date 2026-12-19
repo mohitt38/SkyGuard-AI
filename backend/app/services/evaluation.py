@@ -10,7 +10,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from app.core.config import get_skyguard_config, resolve_path
+from app.core.config import get_settings, get_skyguard_config, resolve_path
 from app.core.logging import get_logger, setup_logging
 from app.core.paths import ensure_dir
 from app.ml.persist import load_model
@@ -342,7 +342,9 @@ def run_evaluation(
 
 
 def load_latest_evaluation() -> dict | None:
-    path = resolve_path(get_skyguard_config().paths.eval_dir) / "latest.json"
+    release = get_settings().release_dir
+    directory = resolve_path(release or get_skyguard_config().paths.eval_dir)
+    path = directory / "latest.json"
     if not path.exists():
         return None
     return json.loads(path.read_text(encoding="utf-8"))

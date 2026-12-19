@@ -1,0 +1,179 @@
+{
+  "dataset_id": "synthetic_injected:aws_sample.csv",
+  "seed": 42,
+  "model_version": "20261219T090452Z",
+  "generated_at": "2026-12-19T09:05:07.714012+00:00",
+  "injection_config": {
+    "anomaly_rate": 0.025,
+    "spike_magnitude_temp_c": 28.0,
+    "spike_magnitude_pressure_hpa": 22.0,
+    "spike_magnitude_humidity_pct": 30.0,
+    "frozen_duration_steps": 8,
+    "dropout_duration_steps": 3,
+    "type_weights": {
+      "SPIKE": 0.35,
+      "FROZEN_VALUE": 0.2,
+      "COMMUNICATION_ERROR": 0.2,
+      "PHYSICAL_INCONSISTENCY": 0.15,
+      "MULTIVARIATE_ANOMALY": 0.1
+    }
+  },
+  "detection_config": {
+    "frozen_min_steps": 6,
+    "joint_min_variables": 2,
+    "ml_independent_min_score": 0.7,
+    "layer_fire_threshold": 0.5,
+    "ensemble": {
+      "w_rule": 0.3,
+      "w_statistical": 0.25,
+      "w_ml": 0.3,
+      "w_physical": 0.15,
+      "threshold": 0.5
+    }
+  },
+  "metrics": {
+    "accuracy": 0.9503,
+    "precision": 0.4674,
+    "recall": 1.0,
+    "f1": 0.637,
+    "false_alarm_rate": 0.0519,
+    "confusion": {
+      "tp": 86,
+      "fp": 98,
+      "fn": 0,
+      "tn": 1789,
+      "n": 1973
+    },
+    "row_level_all_labelled_rows": {
+      "accuracy": 0.9301,
+      "precision": 0.4674,
+      "recall": 0.6667,
+      "f1": 0.5495,
+      "false_alarm_rate": 0.0519,
+      "confusion": {
+        "tp": 86,
+        "fp": 98,
+        "fn": 43,
+        "tn": 1789,
+        "n": 2016
+      },
+      "note": "Counts every injected label row, including frozen prefix rows that cannot yet meet frozen_min_steps. Use this to audit label coverage; do not treat prefix misses as detector faults."
+    },
+    "row_level_detectable_window": {
+      "accuracy": 0.9503,
+      "precision": 0.4674,
+      "recall": 1.0,
+      "f1": 0.637,
+      "false_alarm_rate": 0.0519,
+      "confusion": {
+        "tp": 86,
+        "fp": 98,
+        "fn": 0,
+        "tn": 1789,
+        "n": 1973
+      },
+      "note": "Frozen prefix rows that were not flagged are excluded from FN. Injection labels are unchanged. A prefix row that is flagged still counts as TP."
+    },
+    "per_anomaly_type": {
+      "COMMUNICATION_ERROR": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 24
+      },
+      "FROZEN_VALUE": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 27
+      },
+      "MULTIVARIATE_ANOMALY": {
+        "precision": 0.3077,
+        "recall": 1.0,
+        "f1": 0.4706,
+        "support": 4
+      },
+      "PHYSICAL_INCONSISTENCY": {
+        "precision": 0.8182,
+        "recall": 1.0,
+        "f1": 0.9,
+        "support": 9
+      },
+      "SPIKE": {
+        "precision": 0.1651,
+        "recall": 0.9,
+        "f1": 0.2791,
+        "support": 20
+      }
+    },
+    "per_anomaly_type_all_labelled_rows": {
+      "COMMUNICATION_ERROR": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 24
+      },
+      "FROZEN_VALUE": {
+        "precision": 1.0,
+        "recall": 0.375,
+        "f1": 0.5455,
+        "support": 72
+      },
+      "MULTIVARIATE_ANOMALY": {
+        "precision": 0.3077,
+        "recall": 1.0,
+        "f1": 0.4706,
+        "support": 4
+      },
+      "PHYSICAL_INCONSISTENCY": {
+        "precision": 0.8182,
+        "recall": 1.0,
+        "f1": 0.9,
+        "support": 9
+      },
+      "SPIKE": {
+        "precision": 0.1651,
+        "recall": 0.9,
+        "f1": 0.2791,
+        "support": 20
+      }
+    },
+    "event_level": {
+      "events_total": 50,
+      "events_detected": 50,
+      "recall": 1.0,
+      "grouping": "event_id from the injector (station:type:start_index)",
+      "note": "An injected event counts as detected if any of its rows is flagged. Frozen events are not expected on the first frozen_min_steps-1 rows because those rows have not yet formed a long enough identical streak."
+    },
+    "frozen_label_audit": {
+      "labelled_rows": 72,
+      "prefix_rows_not_yet_detectable": 45,
+      "prefix_rows_undetected": 43,
+      "frozen_min_steps": 6,
+      "methodology": "The injector holds the start-row value for frozen_duration_steps and labels every held row FROZEN_VALUE. The first labelled row equals the pre-hold observation. The detector reports FROZEN_VALUE only after frozen_min_steps identical values. Prefix misses are therefore a labelling-window effect, not a silent rewrite of ground truth."
+    },
+    "detection_latency_steps": {
+      "mean": 0.86,
+      "median": 0.0,
+      "events_detected": 50,
+      "events_total": 50
+    },
+    "processing_ms": {
+      "p50": 6.038,
+      "p95": 11.283,
+      "mean": 7.02
+    },
+    "correction": {
+      "mae": 1.0701,
+      "rmse": 2.6635,
+      "n": 103
+    }
+  },
+  "notes": [
+    "Metrics were measured on labelled synthetic injections.",
+    "This is not official IMD operational accuracy.",
+    "Anomaly Confidence Score is not a calibrated probability.",
+    "Headline row-level metrics use the detectable window (frozen prefix FN excluded).",
+    "row_level_all_labelled_rows is the unadjusted audit of every injection label."
+  ]
+}

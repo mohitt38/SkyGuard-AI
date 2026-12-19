@@ -16,24 +16,25 @@ export function OverviewPage() {
   const [anomalies, setAnomalies] = useState<AnomalyEvent[]>([]);
   const [history, setHistory] = useState<Observation[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [modelLoaded, setModelLoaded] = useState<boolean | null>(null);
+  const [alertTotal, setAlertTotal] = useState(0);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     const saved = readLiveStation();
-    Promise.all([api.observations(), saved ? api.observations(saved) : Promise.resolve({ items: [], total: 0 }), api.anomalies({ limit: 8 })])
-      .then(async ([obsRes, liveRes, anomRes]) => {
-        const fromList = obsRes.items.find((row) => row.station_id.startsWith("LIVE_")) ?? null;
-        const latestObs = liveRes.items[0] ?? fromList ?? obsRes.items[0] ?? null;
-        setLatest(latestObs);
-        setHistory([...(liveRes.items.length ? liveRes.items : obsRes.items)].reverse().slice(-48));
-        setAnomalies(anomRes.items);
-        if (latestObs) {
-          try {
-            setHealth(await api.healthFor(latestObs.station_id));
-          } catch {
-            setHealth(null);
-          }
-        }
+    void api.modelInfo().then((model) => setModelLoaded(model.loaded)).catch(() => setModelLoaded(null));
+    api.stations()
+      .then(async (stations) => {
+        const station = saved && stations.includes(saved) ? saved : stations[0];
+        if (!station) return;
+        const [obs, events, score] = await Promise.all([
+          api.observations(station), api.anomalies({ station_id: station, limit: 8 }), api.healthFor(station),
+        ]);
+        setLatest(obs.items[0] ?? null);
+        setHistory(obs.items.slice(0, 48).reverse());
+        setAnomalies(events.items);
+        setAlertTotal(events.total);
+        setHealth(score);
       })
       .catch((err: Error) => setError(err.message));
   }, []);
@@ -42,23 +43,8 @@ export function OverviewPage() {
     setBusy(true);
     setError(null);
     try {
-      await api.stopReplay();
       const result = await api.showSampleFault();
       writeLiveStation(result.observation.station_id);
-      navigate("/live");
-    } catch (err) {
-      setError((err as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function runReplay() {
-    setBusy(true);
-    setError(null);
-    try {
-      await api.startReplay({ station_id: "AWS_001", interval_ms: 200, reset_db: true });
-      writeLiveStation("AWS_001");
       navigate("/live");
     } catch (err) {
       setError((err as Error).message);
@@ -89,15 +75,15 @@ export function OverviewPage() {
         <div className="flex items-center justify-between gap-2 mb-3">
           <div className="min-w-0">
             <p className="font-headline-md text-[16px] md:text-headline-md text-primary truncate">
-              {latest ? stationDisplayName(latest.station_id) : "No place yet"}
+              {latest ? stationDisplayName(latest.station_id) : "No station selected"}
             </p>
             <p className="text-[11px] text-on-surface-variant truncate">
-              {latest ? formatTimeUtc(latest.timestamp) : "Get weather on Live"}
+              {latest ? formatTimeUtc(latest.timestamp) : "Open the station monitor to start"}
             </p>
           </div>
           {latest ? (
             <span className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-success-green/10 text-success-green text-[11px] font-semibold">
-              Active
+              Latest reading
             </span>
           ) : null}
         </div>
@@ -108,16 +94,15 @@ export function OverviewPage() {
         </div>
       </section>
 
-      <section className="hidden md:flex flex-col md:flex-row md:items-end justify-between gap-space-md mb-space-lg">
+      <section className="flex flex-col md:flex-row md:items-end justify-between gap-space-md mb-space-lg">
         <div>
-          <span className="font-label-ui text-label-ui uppercase tracking-wider text-secondary font-semibold">Today’s picture</span>
-          <h1 className="font-headline-xl text-headline-xl text-primary font-bold tracking-tight">Home</h1>
+          <h1 className="font-headline-xl text-headline-xl text-primary font-bold tracking-tight">Station overview</h1>
           <p className="font-body-md text-on-surface-variant max-w-2xl mt-1">
             Latest temperature, pressure and humidity, plus any alerts from this session.
           </p>
         </div>
-        <Link to="/live" className="inline-flex items-center gap-1.5 px-3 py-2 bg-surface-card rounded-lg shadow-sm font-body-md">
-          Open Live
+        <Link to="/live" className="inline-flex items-center gap-1.5 px-4 py-2 bg-primary text-on-primary min-h-11 justify-center rounded-lg font-semibold">
+          Monitor a station
         </Link>
       </section>
 
@@ -127,9 +112,9 @@ export function OverviewPage() {
             <Icon name="info" className="text-[20px]" />
           </div>
           <div>
-            <div className="font-headline-md text-[14px] text-primary font-semibold">Try a demo</div>
+            <div className="font-headline-md text-[14px] text-primary font-semibold">Sample fault</div>
             <p className="font-body-sm text-body-sm text-on-surface-variant">
-              City weather is often quiet. Use a sample fault or replay to see an alert.
+              Inspect a demonstration alert and its detector evidence.
             </p>
           </div>
         </div>
@@ -142,15 +127,7 @@ export function OverviewPage() {
           >
             Show sample fault
           </button>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => void runReplay()}
-            className="h-9 px-3 rounded-md bg-primary text-on-primary font-body-sm font-semibold flex items-center gap-1 disabled:opacity-60"
-          >
-            <Icon name="play_arrow" className="text-[16px]" />
-            Play saved series
-          </button>
+
         </div>
       </section>
 
@@ -179,7 +156,7 @@ export function OverviewPage() {
             <div>
               <span className="font-label-ui text-label-ui uppercase tracking-wider text-on-surface-variant">Alerts</span>
               <div className="mt-1 flex items-baseline gap-2">
-                <span className="font-headline-xl text-headline-xl font-bold text-primary">{anomalies.length}</span>
+                <span className="font-headline-xl text-headline-xl font-bold text-primary">{alertTotal}</span>
                 <span className="font-body-sm text-body-sm text-on-surface-variant">this session</span>
               </div>
             </div>
@@ -227,7 +204,7 @@ export function OverviewPage() {
             </div>
           </div>
           <div className="pt-3 mt-3 border-t border-border-subtle">
-            <span className="font-label-numeric-sm text-label-numeric-sm text-on-surface-variant">This session only · city weather, not a roof station</span>
+            <span className="font-label-numeric-sm text-label-numeric-sm text-on-surface-variant">Last observation for this station</span>
           </div>
         </article>
       </section>
@@ -259,7 +236,7 @@ export function OverviewPage() {
                 </LineChart>
               </ResponsiveContainer>
             ) : (
-              <p className="font-body-sm text-on-surface-variant p-4">No chart yet. Open Live and fetch weather.</p>
+              <p className="font-body-sm text-on-surface-variant p-4">Open the station monitor to view readings.</p>
             )}
           </div>
           <div className="flex flex-wrap items-center gap-space-md pt-space-md font-body-sm">
@@ -271,12 +248,12 @@ export function OverviewPage() {
         <div className="lg:col-span-4 bg-surface-card rounded-xl p-space-lg shadow-sm">
           <div className="flex items-center justify-between mb-space-md">
             <h2 className="font-headline-md text-headline-md text-primary font-semibold">What checks each reading</h2>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-success-green/10 text-success-green font-label-ui text-label-ui">Running</span>
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-success-green/10 text-success-green font-label-ui text-label-ui">Detection</span>
           </div>
           <ul className="space-y-3 font-body-sm text-body-sm text-on-surface-variant">
             <li>Simple rules for jumps, stuck values, and missing data</li>
             <li>Temperature vs humidity should make sense together</li>
-            <li>A pattern model also looks for unusual combinations</li>
+            <li>Isolation Forest: {modelLoaded === null ? "status unavailable" : modelLoaded ? "loaded" : "unavailable"}</li>
           </ul>
         </div>
       </div>

@@ -48,14 +48,10 @@ export function AnomalyExplorerPage() {
     let cancelled = false;
     async function boot() {
       try {
-        const [obs, events] = await Promise.all([api.observations(), api.anomalies({ limit: 50 })]);
-        const known = new Set<string>();
+        const ids = await api.stations();
+        const known = new Set(ids);
         const saved = readLiveStation();
-        if (saved) known.add(saved);
-        obs.items.forEach((row) => known.add(row.station_id));
-        events.items.forEach((row) => known.add(row.station_id));
-        const liveFromData = obs.items.find((row) => isLiveStation(row.station_id))?.station_id;
-        const next = saved || liveFromData || "";
+        const next = saved && known.has(saved) ? saved : ids.find(isLiveStation) ?? "";
         if (cancelled) return;
         setStations([...known].sort());
         setStation(next);

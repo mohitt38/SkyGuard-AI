@@ -26,6 +26,7 @@ export function EvaluationPage() {
   const perType = asRecord(metrics.per_anomaly_type);
   const processing = asRecord(metrics.processing_ms);
   const correction = asRecord(metrics.correction);
+  const allRows = asRecord(metrics.row_level_all_labelled_rows);
   const eventLevel = asRecord(metrics.event_level);
 
   return (
@@ -34,7 +35,7 @@ export function EvaluationPage() {
         <span className="font-label-ui text-label-ui uppercase tracking-wider text-secondary font-semibold">Test results</span>
         <h1 className="font-headline-xl text-[26px] sm:text-headline-xl text-primary font-bold tracking-tight">Scores</h1>
         <p className="font-body-md text-on-surface-variant max-w-3xl mt-1">
-          How well SkyGuard found labelled faults on a saved test series on this computer.
+          Measured on a synthetic series with injected faults. A fault event can span several readings.
         </p>
       </div>
 
@@ -48,7 +49,7 @@ export function EvaluationPage() {
         <article className="bg-surface-card rounded-xl p-space-lg shadow-sm">
           <div className="flex items-center gap-2 mb-2">
             <Icon name="science" className="text-secondary" />
-            <h2 className="font-headline-md text-primary">No test run on this computer yet</h2>
+            <h2 className="font-headline-md text-primary">Evaluation unavailable</h2>
           </div>
           <p className="font-body-sm text-on-surface-variant">
             No measured metrics until evaluation has been run locally. From the repo root, with the venv active:{" "}
@@ -68,10 +69,11 @@ export function EvaluationPage() {
           </ul>
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-space-md mb-space-lg">
             <Stat title="Alerts that were right" value={String(metrics.precision ?? "—")} />
-            <Stat title="Real faults we caught" value={String(metrics.recall ?? "—")} />
-            <Stat title="Combined score" value={String(metrics.f1 ?? "—")} />
+            <Stat title="Recall · detectable window" value={String(metrics.recall ?? "—")} />
+            <Stat title="Recall · all labelled readings" value={String(allRows.recall ?? "—")} />
+            <Stat title="F1 · detectable window" value={String(metrics.f1 ?? "—")} />
             <Stat title="Wrong alerts" value={String(metrics.false_alarm_rate ?? "—")} />
-            <Stat title="Faults found (whole event)" value={String(eventLevel.recall ?? "—")} />
+            <Stat title="Recall · whole fault events" value={String(eventLevel.recall ?? "—")} />
             <Stat title="Overall correct" value={String(metrics.accuracy ?? "—")} />
             <Stat title="Typical / slow check time" value={`${String(processing.p50 ?? "—")} / ${String(processing.p95 ?? "—")} ms`} />
             <Stat title="Suggested-value error (average)" value={String(correction.mae ?? "—")} />

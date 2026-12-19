@@ -1,0 +1,70 @@
+{
+  "model_name": "isolation_forest",
+  "version": "20261219T090452Z",
+  "dataset_id": "synthetic_clean_file:aws_sample_clean.csv",
+  "feature_list": [
+    "temperature_c",
+    "pressure_hpa",
+    "humidity_pct",
+    "temperature_delta",
+    "pressure_delta",
+    "humidity_delta",
+    "temperature_roll_median",
+    "pressure_roll_median",
+    "humidity_roll_median",
+    "temperature_roll_mad",
+    "pressure_roll_mad",
+    "humidity_roll_mad",
+    "hour_sin",
+    "hour_cos",
+    "doy_sin",
+    "doy_cos",
+    "dew_point_c",
+    "dew_point_gap_c"
+  ],
+  "configuration": {
+    "n_estimators": 100,
+    "contamination": "auto",
+    "random_state": 42,
+    "rolling_window": 36,
+    "seed": 42
+  },
+  "metrics": {
+    "n_train": 1411,
+    "n_val": 302,
+    "n_test": 303,
+    "train_score_mean": -0.009479415989849138,
+    "val_score_mean": 0.0002882602911102614,
+    "test_score_mean": 0.026963565174823248,
+    "clean_val_mapped_score_p50": 0.4987368362078035,
+    "clean_val_mapped_score_p99": 0.5293977850436176,
+    "ml_independent_min_score": 0.7,
+    "note": "Score statistics are on clean temporally later data, not detection accuracy. Clean-validation mapped-score p99=0.5294; independent Isolation Forest alerts require mapped score >= 0.70 and sklearn predict=-1."
+  },
+  "train_median": [
+    24.599,
+    1011.998,
+    64.057,
+    0.0019999999999988916,
+    0.005999999999971806,
+    0.026000000000003354,
+    24.429499999999997,
+    1011.977,
+    64.0195,
+    1.4245,
+    0.20750000000003865,
+    2.168000000000003,
+    0.043619387365335625,
+    -0.04361938736533589,
+    0.051619667223253764,
+    0.998666816288476,
+    17.194356223331365,
+    7.2561982961159295
+  ],
+  "split": {
+    "method": "temporal",
+    "train_fraction": 0.7,
+    "val_fraction": 0.15
+  },
+  "saved_at": "2026-12-19T09:04:52.351456+00:00"
+}

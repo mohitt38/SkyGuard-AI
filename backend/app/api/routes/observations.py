@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import db_session
 from app.core.exceptions import DuplicateObservationError, SkyguardError
-from app.db.models import Observation
+from app.db.models import AnomalyEvent, Observation
 from app.schemas.observation import (
     BatchIngestRequest,
     BatchIngestResponse,
@@ -77,7 +77,8 @@ def list_observations(
     offset: int = Query(default=0, ge=0),
     db: Session = Depends(db_session),
 ) -> ObservationListOut:
-    stmt = select(Observation)
+    has_alert = select(AnomalyEvent.id).where(AnomalyEvent.observation_id == Observation.id).exists()
+    stmt = select(Observation, has_alert)
     count_stmt = select(func.count()).select_from(Observation)
     if station_id:
         stmt = stmt.where(Observation.station_id == station_id)
@@ -89,7 +90,6 @@ def list_observations(
         stmt = stmt.where(Observation.timestamp <= end)
         count_stmt = count_stmt.where(Observation.timestamp <= end)
     total = int(db.scalar(count_stmt) or 0)
-    rows = list(
-        db.scalars(stmt.order_by(Observation.timestamp.desc()).offset(offset).limit(limit)).all()
-    )
-    return ObservationListOut(items=[ObservationOut.model_validate(row) for row in rows], total=total)
+    rows = db.execute(stmt.order_by(Observation.timestamp.desc()).offset(offset).limit(limit))
+    items = [ObservationOut.model_validate(row).model_copy(update={"is_anomaly": flagged}) for row, flagged in rows]
+    return ObservationListOut(items=items, total=total)

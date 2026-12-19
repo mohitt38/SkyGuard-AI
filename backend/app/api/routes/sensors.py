@@ -1,7 +1,7 @@
 from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, Query
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.api.deps import db_session
@@ -12,6 +12,12 @@ from app.schemas.observation import TimelineOut, TimelinePoint
 from app.services.sensor_health import health_for_station
 
 router = APIRouter(prefix="/api/v1/sensors", tags=["sensors"])
+
+
+@router.get("", response_model=list[str])
+def list_stations(db: Session = Depends(db_session)) -> list[str]:
+    query = select(Observation.station_id).group_by(Observation.station_id).order_by(func.max(Observation.id).desc())
+    return list(db.scalars(query))
 
 
 @router.get("/{station_id}/health", response_model=HealthOut)

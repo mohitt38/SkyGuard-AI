@@ -11,6 +11,7 @@ os.chdir(ROOT)
 if str(ROOT / "backend") not in sys.path:
     sys.path.insert(0, str(ROOT / "backend"))
 
+os.environ.setdefault("SKYGUARD_RELEASE_DIR", "data/release")
 os.environ.setdefault("SKYGUARD_DATABASE_URL", "sqlite:////tmp/skyguard.sqlite")
 os.environ.setdefault(
     "SKYGUARD_CORS_ORIGINS",

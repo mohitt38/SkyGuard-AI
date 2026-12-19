@@ -153,7 +153,7 @@ def ingest_observation(
     )
 
     return IngestResponse(
-        observation=ObservationOut.model_validate(observation),
+        observation=ObservationOut.model_validate(observation).model_copy(update={"is_anomaly": anomaly_out is not None}),
         anomaly=anomaly_out,
         sensor_health=health,
         processing_ms=round(result.processing_ms, 3),

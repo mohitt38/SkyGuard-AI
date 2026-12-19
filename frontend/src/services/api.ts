@@ -43,6 +43,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 export const api = {
   health: () => request<{ status: string; model_loaded: boolean }>("/health"),
+  stations: () => request<string[]>("/api/v1/sensors"),
+  replaySession: () =>
+    request<Array<Omit<Observation, "id" | "ingestion_status">>>("/api/v1/replay/session", { method: "POST" }),
   observations: (stationId?: string) =>
     request<{ items: Observation[]; total: number }>(
       `/api/v1/observations?limit=200${stationId ? `&station_id=${encodeURIComponent(stationId)}` : ""}`,

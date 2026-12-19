@@ -109,6 +109,8 @@ artifacts/   local DB, models, metrics (gitignored)
 
 ## Documentation
 
+Start with [PROJECT.md](PROJECT.md) for the station-monitor workflow, release model, measured results, and deployment limits.
+
 | Doc | Purpose |
 | --- | --- |
 | [docs/CONTEXT.md](docs/CONTEXT.md) | **Source of truth** |

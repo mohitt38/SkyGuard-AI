@@ -10,6 +10,9 @@ def test_replay_start_stop(client, tiny_csv, monkeypatch) -> None:
     cfg = get_skyguard_config()
     monkeypatch.setattr(cfg.replay, "default_csv", str(tiny_csv))
 
+    original = {"station_id": "LIVE_TEST", "timestamp": "2026-01-01T10:00:00Z", "temperature_c": 25}
+    original_response = client.post("/api/v1/observations", json=original)
+    assert original_response.status_code == 201
     started = client.post(
         "/api/v1/replay/start",
         json={"csv_path": str(tiny_csv), "interval_ms": 20, "reset_db": True},
@@ -18,6 +21,10 @@ def test_replay_start_stop(client, tiny_csv, monkeypatch) -> None:
     body = started.json()
     assert body["mode"] == "Simulated Real-Time Stream"
     assert body["rows_queued"] == 4
+    assert body["station_ids"][0].startswith("REPLAY_")
+    saved = client.get("/api/v1/observations", params={"station_id": "LIVE_TEST"}).json()["items"]
+    assert saved[0]["id"] == original_response.json()["observation"]["id"]
+    assert saved[0]["is_anomaly"] is True
 
     busy = client.post("/api/v1/replay/start", json={"csv_path": str(tiny_csv), "interval_ms": 20})
     assert busy.status_code == 409
@@ -43,3 +50,15 @@ def test_sample_paths_exist_or_can_be_written(tmp_path) -> None:
     write_observation_frame(path, frame)
     assert path.exists()
     assert resolve_path("config/skyguard.yaml").exists()
+
+def test_browser_replays_have_independent_history(client, tiny_csv, cfg, monkeypatch) -> None:
+    monkeypatch.setattr(cfg.replay, "default_csv", str(tiny_csv))
+    first = client.post("/api/v1/replay/session").json()
+    second = client.post("/api/v1/replay/session").json()
+    assert len(first) == len(second) == 4
+    assert first[0]["timestamp"] == second[0]["timestamp"]
+    assert first[0]["station_id"] != second[0]["station_id"]
+    for session in (first, second):
+        assert client.post("/api/v1/observations", json=session[0]).status_code == 201
+    stations = client.get("/api/v1/sensors").json()
+    assert set(stations) == {first[0]["station_id"], second[0]["station_id"]}

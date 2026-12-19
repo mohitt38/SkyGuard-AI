@@ -7,6 +7,8 @@ interface Props {
 
 export function AnomalyCard({ anomaly }: Props) {
   const evidence = evidenceFlags(anomaly.detector_evidence);
+  const ml = anomaly.detector_evidence.ml as { evidence?: { ml_status?: string } } | undefined;
+  const modelStatus = ml?.evidence?.ml_status;
   return (
     <article className="bg-surface-card rounded-xl p-space-lg shadow-sm" data-testid="anomaly-card" data-severity={anomaly.severity}>
       <header className="flex flex-wrap items-center justify-between gap-2 mb-space-md">
@@ -33,6 +35,12 @@ export function AnomalyCard({ anomaly }: Props) {
           <dt className="font-label-ui text-label-ui uppercase text-on-surface-variant">Reason</dt>
           <dd className="text-on-surface mt-1">{anomaly.explanation}</dd>
         </div>
+        {modelStatus ? (
+          <div>
+            <dt className="font-label-ui text-label-ui uppercase text-on-surface-variant">Isolation Forest</dt>
+            <dd>{modelStatus === "ok" ? "Evaluated this reading" : modelStatus === "skipped_missing_values" ? "Skipped · incomplete reading" : "Model unavailable"}</dd>
+          </div>
+        ) : null}
         {evidence.length ? (
           <div className="md:col-span-2">
             <dt className="font-label-ui text-label-ui uppercase text-on-surface-variant">Evidence</dt>

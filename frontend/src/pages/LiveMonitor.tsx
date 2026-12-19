@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   CartesianGrid,
   Legend,
   Line,
   LineChart,
+  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -13,7 +14,6 @@ import {
 import { AlertBanner } from "../components/AlertBanner";
 import { AnomalyCard } from "../components/AnomalyCard";
 import { Icon } from "../components/Icon";
-import { useStream } from "../hooks/useStream";
 import { api } from "../services/api";
 import type { AnomalyEvent, IngestResponse, Observation, SensorHealth } from "../types/api";
 import { anomalyTitle, formatNumber, formatTimeUtc, severityLabel } from "../utils/format";
@@ -36,7 +36,7 @@ function currentPosition(): Promise<{ latitude: number; longitude: number }> {
         reject(
           new Error(
             err.code === err.PERMISSION_DENIED
-              ? "Allow location access, then click Fetch live weather again."
+              ? "Enter a city or allow browser location access."
               : "Could not read your location. Try again.",
           ),
         ),
@@ -46,185 +46,128 @@ function currentPosition(): Promise<{ latitude: number; longitude: number }> {
 }
 
 export function LiveMonitorPage() {
-  const stream = useStream();
   const [busy, setBusy] = useState(false);
+  const [playing, setPlaying] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [history, setHistory] = useState<Observation[]>([]);
-  const [live, setLive] = useState<IngestResponse | null>(null);
-  const [station, setStation] = useState<string>(readLiveStation() ?? "");
+  const [station, setStation] = useState(readLiveStation() ?? "");
+  const [stations, setStations] = useState<string[]>([]);
   const [alerts, setAlerts] = useState<AnomalyEvent[]>([]);
   const [health, setHealth] = useState<SensorHealth | null>(null);
   const [city, setCity] = useState("Udaipur");
+  const generation = useRef(0);
 
-  async function loadSession(nextStation = station) {
-    try {
-      if (nextStation) {
-        const [obs, events, score] = await Promise.all([
-          api.observations(nextStation),
-          api.anomalies({ station_id: nextStation, limit: 12 }),
-          api.healthFor(nextStation).catch(() => null),
-        ]);
-        setHistory([...obs.items].reverse());
-        setAlerts(events.items);
-        setHealth(score);
-        return;
-      }
-      const res = await api.observations();
-      const liveRows = res.items.filter((row) => row.station_id.startsWith("LIVE_"));
-      const pick = liveRows[0]?.station_id ?? res.items[0]?.station_id ?? "";
-      if (pick) {
-        setStation(pick);
-        writeLiveStation(pick);
-        await loadSession(pick);
-        return;
-      }
-      setHistory([]);
-      setAlerts([]);
-      setHealth(null);
-    } catch {
-      setHistory([]);
-    }
+  function selectStation(id: string) {
+    setStation(id);
+    writeLiveStation(id);
+    setStations((previous) => [id, ...previous.filter((item) => item !== id)]);
+    setHistory([]);
+    setAlerts([]);
+    setHealth(null);
+    setLoadError(null);
   }
 
-  useEffect(() => {
-    void loadSession();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  useEffect(() => () => { generation.current += 1; }, []);
 
   useEffect(() => {
-    const last = stream.last;
-    if (!last) return;
-    const id = last.observation.station_id;
-    if (id && id !== station) {
-      setStation(id);
-      writeLiveStation(id);
-    }
-    setHistory((prev) => {
-      if (prev.some((row) => row.id === last.observation.id)) return prev;
-      return [...prev, last.observation].slice(-200);
-    });
-    const anomaly = last.anomaly;
-    if (anomaly) {
-      setAlerts((prev) => {
-        if (prev.some((row) => row.id === anomaly.id)) return prev;
-        return [anomaly, ...prev].slice(0, 12);
-      });
-    }
-    if (last.sensor_health) setHealth(last.sensor_health);
-  }, [stream.last, station]);
-
-  const latest = live ?? stream.last;
-  const latestObs = latest?.observation ?? history[history.length - 1] ?? null;
-  const focusStation = latestObs?.station_id ?? station;
-  const latestAlert = latest?.anomaly ?? alerts[0] ?? null;
-  const source = dataSourceKind(focusStation);
-
-  const chartData = useMemo(() => {
-    const fromHistory = history
-      .filter((row) => !focusStation || row.station_id === focusStation)
-      .map((row) => ({
-        key: row.id,
-        time: new Date(row.timestamp).toLocaleTimeString(),
-        temperature: row.temperature_c,
-        pressure: row.pressure_hpa,
-        humidity: row.humidity_pct,
-        anomaly: null as number | null,
-      }));
-    const seen = new Set(fromHistory.map((row) => row.key));
-    const fromStream = stream.events
-      .filter((event) => event.observation.station_id === focusStation && !seen.has(event.observation.id))
-      .map((event) => ({
-        key: event.observation.id,
-        time: new Date(event.observation.timestamp).toLocaleTimeString(),
-        temperature: event.observation.temperature_c,
-        pressure: event.observation.pressure_hpa,
-        humidity: event.observation.humidity_pct,
-        anomaly: event.anomaly ? event.observation.temperature_c : null,
-      }));
-    return [...fromHistory, ...fromStream];
-  }, [history, stream.events, focusStation]);
-
-  async function fetchLive() {
-    setBusy(true);
-    setMessage("Fetching city weather…");
-    try {
-      await api.stopReplay();
-      let payload: { latitude?: number; longitude?: number; city?: string } = { city: city.trim() || "Udaipur" };
+    if (playing || busy) return;
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const token = generation.current;
+    const active = () => !cancelled && generation.current === token;
+    async function refresh() {
       try {
-        setMessage("Trying browser location…");
-        const coords = await currentPosition();
-        payload = coords;
-      } catch {
-        setMessage(`Location skipped. Using ${payload.city}…`);
+        const ids = await api.stations();
+        if (!active()) return;
+        setStations(ids);
+        if (!station || !ids.includes(station)) {
+          if (ids[0]) selectStation(ids[0]);
+          else { setHistory([]); setAlerts([]); setHealth(null); }
+        } else {
+          const [observations, events, score] = await Promise.all([
+            api.observations(station), api.anomalies({ station_id: station, limit: 12 }), api.healthFor(station),
+          ]);
+          if (!active()) return;
+          setHistory(observations.items.reverse());
+          setAlerts(events.items);
+          setHealth(score);
+        }
+        setLoadError(null);
+      } catch (err) {
+        if (active()) setLoadError((err as Error).message);
+      } finally {
+        if (active()) timer = setTimeout(() => void refresh(), 4000);
       }
-      const result = await api.fetchLiveWeather(payload);
-      setLive(result);
-      setStation(result.observation.station_id);
-      writeLiveStation(result.observation.station_id);
-      setMessage(
-        `City weather ${result.observation.station_id}: ${formatNumber(result.observation.temperature_c)}°C. A flat chart is normal here — alerts fire on jumps, freezes, or inconsistent T/P/RH.`,
-      );
-      await loadSession(result.observation.station_id);
+    }
+    void refresh();
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, [station, playing, busy]);
+
+  function applyReading(result: IngestResponse) {
+    const row = result.observation;
+    setHistory((previous) => [...previous.filter((item) => item.station_id === row.station_id && item.id !== row.id), row].slice(-200));
+    if (result.anomaly) {
+      const event = result.anomaly;
+      setAlerts((previous) => [event, ...previous.filter((item) => item.station_id === row.station_id && item.id !== event.id)].slice(0, 12));
+    }
+    setHealth(result.sensor_health);
+  }
+
+  const latestObs = history[history.length - 1] ?? null;
+  const latestAlert = latestObs ? alerts.find((event) => event.observation_id === latestObs.id && event.station_id === station) : null;
+  const source = dataSourceKind(station);
+  const chartData = useMemo(() => history.map((row) => ({
+    time: row.timestamp, temperature: row.temperature_c,
+    pressure: row.pressure_hpa, humidity: row.humidity_pct, flagged: row.is_anomaly,
+  })), [history]);
+
+  async function getReading(mode: "city" | "fault") {
+    const token = ++generation.current;
+    setBusy(true);
+    setMessage(mode === "city" ? "Fetching city weather…" : "Checking sample fault…");
+    try {
+      const result = mode === "fault" ? await api.showSampleFault()
+        : await api.fetchLiveWeather(city.trim() ? { city: city.trim() } : await currentPosition());
+      if (token !== generation.current) return;
+      selectStation(result.observation.station_id);
+      applyReading(result);
+      setMessage(mode === "fault" ? "Demonstration reading from the sample fault station." : "City weather received.");
     } catch (err) {
-      setMessage((err as Error).message);
+      if (token === generation.current) setMessage((err as Error).message);
     } finally {
-      setBusy(false);
+      if (token === generation.current) setBusy(false);
     }
   }
 
   async function startReplay() {
-    setBusy(true);
-    setMessage(null);
+    const token = ++generation.current;
+    setPlaying(true);
+    setMessage("Preparing saved series…");
     try {
-      const result = await api.startReplay({
-        station_id: "AWS_001",
-        interval_ms: 200,
-        reset_db: true,
-      });
-      setLive(null);
-      setHistory([]);
-      setAlerts([]);
-      setHealth(null);
-      setStation("AWS_001");
-      writeLiveStation("AWS_001");
-      setMessage(`${result.mode}: queued ${result.rows_queued} rows. Watch T/P/RH and Alert raised on this page.`);
+      const rows = await api.replaySession();
+      if (token !== generation.current) return;
+      selectStation(rows[0].station_id);
+      for (const [index, row] of rows.entries()) {
+        if (token !== generation.current) return;
+        const result = await api.postObservation(row);
+        if (token !== generation.current) return;
+        applyReading(result);
+        setMessage("Saved series · reading " + (index + 1) + " of " + rows.length);
+        await new Promise((resolve) => setTimeout(resolve, 200));
+      }
+      setMessage("Replay complete.");
     } catch (err) {
-      setMessage((err as Error).message);
+      if (token === generation.current) setMessage((err as Error).message);
     } finally {
-      setBusy(false);
+      if (token === generation.current) setPlaying(false);
     }
   }
 
-  async function stopReplay() {
-    setBusy(true);
-    try {
-      await api.stopReplay();
-      setMessage("Replay stopped.");
-    } catch (err) {
-      setMessage((err as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function showSampleFault() {
-    setBusy(true);
-    setMessage(null);
-    try {
-      await api.stopReplay();
-      const result = await api.showSampleFault();
-      setLive(result);
-      setStation(result.observation.station_id);
-      writeLiveStation(result.observation.station_id);
-      setMessage(
-        `Sample fault on ${result.observation.station_id}: ${formatNumber(result.observation.temperature_c)}°C. Demonstration row, not city weather.`,
-      );
-      await loadSession(result.observation.station_id);
-    } catch (err) {
-      setMessage((err as Error).message);
-    } finally {
-      setBusy(false);
-    }
+  function stopReplay() {
+    generation.current += 1;
+    setPlaying(false);
+    setMessage("Replay stopped. Its readings remain in the station list.");
   }
 
   return (
@@ -242,12 +185,20 @@ export function LiveMonitorPage() {
               Fetch city weather, show a sample fault, or play a saved series. Numbers, chart and alerts stay here.
             </p>
             <p className="font-label-numeric-sm text-on-surface-variant mt-1">
-              {focusStation ? stationDisplayName(focusStation) : "No place yet"}
-              {latest ? ` · checked in ${formatNumber(latest.processing_ms, 2)} ms` : ""}
-              {` · ${stream.connected ? "Live updates on" : "Waiting for updates"}`}
+              {latestObs ? formatTimeUtc(latestObs.timestamp) : "Waiting for a reading"}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            <label className="flex flex-col text-xs font-semibold text-primary">
+              Station or replay
+              <select aria-label="Station or replay" disabled={busy || playing} value={station}
+                onChange={(event) => { generation.current += 1; selectStation(event.target.value); setMessage(null); }}
+                className="h-9 max-w-full rounded-md border border-border-subtle px-2 text-sm">
+                {!station && <option value="">Select a station</option>}
+                {Array.from(new Set([station, ...stations])).filter(Boolean).map((id) =>
+                  <option key={id} value={id}>{stationDisplayName(id)}</option>)}
+              </select>
+            </label>
             <input
               className="h-9 w-[140px] px-3 rounded-md bg-surface-container-low border border-border-subtle font-body-md text-on-surface"
               value={city}
@@ -255,16 +206,16 @@ export function LiveMonitorPage() {
               placeholder="City"
               aria-label="City for live weather"
             />
-            <button type="button" disabled={busy} className="h-9 px-3 rounded-md bg-primary text-on-primary font-semibold text-[13px] disabled:opacity-60" onClick={() => void fetchLive()}>
+            <button type="button" disabled={busy || playing} className="h-9 px-3 rounded-md bg-primary text-on-primary font-semibold text-[13px] disabled:opacity-60" onClick={() => void getReading("city")}>
               Get city weather
             </button>
-            <button type="button" disabled={busy} className="h-9 px-3 rounded-md bg-primary-container text-on-primary font-semibold text-[13px] disabled:opacity-60" onClick={() => void showSampleFault()}>
+            <button type="button" disabled={busy || playing} className="h-9 px-3 rounded-md bg-primary-container text-on-primary font-semibold text-[13px] disabled:opacity-60" onClick={() => void getReading("fault")}>
               Show sample fault
             </button>
-            <button type="button" disabled={busy} className="h-9 px-3 rounded-md bg-surface-container-low text-primary font-semibold text-[13px] disabled:opacity-60" onClick={() => void startReplay()}>
+            <button type="button" disabled={busy || playing} className="h-9 px-3 rounded-md bg-surface-container-low text-primary font-semibold text-[13px] disabled:opacity-60" onClick={() => void startReplay()}>
               Play saved series
             </button>
-            <button type="button" disabled={busy} className="h-9 px-3 rounded-md bg-surface-card border border-border-subtle text-on-surface font-semibold text-[13px] disabled:opacity-60" onClick={() => void stopReplay()}>
+            <button type="button" disabled={!playing} className="h-9 px-3 rounded-md bg-surface-card border border-border-subtle text-on-surface font-semibold text-[13px] disabled:opacity-60" onClick={() => void stopReplay()}>
               Stop
             </button>
           </div>
@@ -278,6 +229,7 @@ export function LiveMonitorPage() {
         <Reading icon="verified" label="Health score" value={health ? String(health.health_score) : "—"} unit="/ 100" />
       </section>
 
+      {loadError ? <p role="alert" className="text-critical-red mb-space-md">Station refresh failed: {loadError}</p> : null}
       {message ? <p className="font-body-sm text-on-surface-variant mb-space-md">{message}</p> : null}
 
       {!latestObs ? (
@@ -294,11 +246,13 @@ export function LiveMonitorPage() {
           <AlertBanner anomaly={latestAlert} />
           <AnomalyCard anomaly={latestAlert} />
         </div>
+      ) : latestObs?.is_anomaly ? (
+        <p className="mb-space-md">This reading was flagged. Loading alert evidence…</p>
       ) : latestObs ? (
         <article className="bg-surface-card rounded-xl p-space-lg shadow-sm mb-space-lg">
           <h2 className="font-headline-md text-primary">No alert on the last reading</h2>
           <p className="font-body-sm text-on-surface-variant mt-1">
-            City weather is already cleaned, so it often has no alert. Use Show sample fault or Play saved series.
+            Earlier alerts for this station appear under Recent alerts.
           </p>
         </article>
       ) : null}
@@ -306,18 +260,21 @@ export function LiveMonitorPage() {
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-space-lg mb-space-lg">
         <div className="xl:col-span-8 bg-surface-card rounded-xl p-space-lg shadow-sm">
           <h2 className="font-headline-md text-primary mb-space-md">Temperature / humidity</h2>
+          {chartData.some((point) => point.flagged) && <p className="text-xs mb-2 text-on-surface-variant">Red dashed lines mark flagged readings.</p>}
           <div className="h-64 bg-surface-canvas rounded-lg">
             {chartData.length ? (
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={chartData}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#dce9ff" />
-                  <XAxis dataKey="time" stroke="#43474d" minTickGap={24} />
+                  <XAxis dataKey="time" tickFormatter={(value) => new Date(value).toLocaleTimeString()} stroke="#43474d" minTickGap={24} />
                   <YAxis stroke="#43474d" />
-                  <Tooltip />
+                  <Tooltip labelFormatter={(value) => formatTimeUtc(String(value))} />
                   <Legend />
                   <Line type="monotone" dataKey="temperature" stroke="#0060a9" strokeWidth={2} dot={false} name="Temperature °C" />
                   <Line type="monotone" dataKey="humidity" stroke="#2aa99d" strokeWidth={2} dot={false} name="Humidity %" />
-                  <Line type="monotone" dataKey="anomaly" stroke="#DC6464" strokeWidth={2} name="Alert mark" dot={{ r: 4 }} />
+                  {chartData.filter((point) => point.flagged).map((point) =>
+                    <ReferenceLine key={point.time} x={point.time} stroke="#bb3e43" strokeDasharray="3 3" />)}
+
                 </LineChart>
               </ResponsiveContainer>
             ) : (
@@ -345,9 +302,9 @@ export function LiveMonitorPage() {
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={chartData}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#dce9ff" />
-                <XAxis dataKey="time" stroke="#43474d" minTickGap={24} />
+                <XAxis dataKey="time" tickFormatter={(value) => new Date(value).toLocaleTimeString()} stroke="#43474d" minTickGap={24} />
                 <YAxis stroke="#43474d" domain={["auto", "auto"]} />
-                <Tooltip />
+                <Tooltip labelFormatter={(value) => formatTimeUtc(String(value))} />
                 <Line type="monotone" dataKey="pressure" stroke="#E9A23B" strokeWidth={2} dot={false} name="Pressure hPa" />
               </LineChart>
             </ResponsiveContainer>
@@ -359,8 +316,8 @@ export function LiveMonitorPage() {
 
       <section className="bg-surface-card rounded-xl p-space-lg shadow-sm">
         <div className="flex items-center justify-between mb-space-md">
-          <h2 className="font-headline-md text-primary">Alerts this session</h2>
-          <span className="font-label-numeric-sm text-on-surface-variant">{alerts.length} stored</span>
+          <h2 className="font-headline-md text-primary">Recent alerts</h2>
+          <span className="font-label-numeric-sm text-on-surface-variant">{alerts.length} shown</span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left">

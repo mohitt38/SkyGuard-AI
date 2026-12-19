@@ -6,6 +6,7 @@ export interface Observation {
   pressure_hpa: number | null;
   humidity_pct: number | null;
   ingestion_status: string;
+  is_anomaly?: boolean;
 }
 
 export interface AnomalyEvent {

@@ -31,6 +31,7 @@ class ObservationOut(BaseModel):
     pressure_hpa: float | None
     humidity_pct: float | None
     ingestion_status: str
+    is_anomaly: bool = False
 
     model_config = {"from_attributes": True}
 

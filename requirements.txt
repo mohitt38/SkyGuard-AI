@@ -7,3 +7,5 @@ pandas>=2.2.0
 numpy>=2.0.0
 pyyaml>=6.0.2
 python-multipart>=0.0.12
+scikit-learn==1.7.2
+joblib>=1.4.0

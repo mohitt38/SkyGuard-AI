@@ -204,6 +204,13 @@ Returns observations joined with optional anomaly summaries for charting.
 
 ---
 
+## Station monitoring and browser replay
+
+- `GET /api/v1/sensors` lists stored station and replay IDs in ingestion order, newest first.
+- `GET /api/v1/observations` includes the stored `is_anomaly` flag on every returned reading.
+- `POST /api/v1/replay/session?station_id=AWS_001` returns chronological sample observations under a new replay station ID. The web monitor submits those rows individually to the ordinary ingestion endpoint.
+- The background replay endpoint below returns its generated `station_ids`. Older clients may still supply `reset_db`; each run is isolated and preserves all earlier records.
+
 ## POST /api/v1/replay/start
 
 **Request** (all optional)

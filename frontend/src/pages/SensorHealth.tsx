@@ -50,6 +50,10 @@ export function SensorHealthPage() {
   async function pollNow() {
     setBusy(true);
     setError(null);
+    if (!isLiveStation(station)) {
+      await refreshStored();
+      return;
+    }
     setNote("Polling live weather…");
     try {
       const city = cityFromStation(station);

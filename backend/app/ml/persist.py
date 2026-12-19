@@ -8,7 +8,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from app.core.config import get_skyguard_config, resolve_path
+from app.core.config import get_settings, get_skyguard_config, resolve_path
 from app.core.logging import get_logger
 from app.core.paths import ensure_dir
 from app.ml.features import FEATURE_NAMES
@@ -57,7 +57,12 @@ def load_model(force: bool = False) -> LoadedModel | None:
     global _CACHE
     if _CACHE is not None and not force:
         return _CACHE
-    model_path, meta_path = model_paths()
+    release = get_settings().release_dir
+    if release:
+        directory = resolve_path(release)
+        model_path, meta_path = directory / "isolation_forest.joblib", directory / "metadata.json"
+    else:
+        model_path, meta_path = model_paths()
     if not model_path.exists():
         log.info("No Isolation Forest artifact at %s", model_path)
         _CACHE = None

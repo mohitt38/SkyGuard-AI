@@ -1,8 +1,10 @@
-export type DataSourceKind = "city" | "demo" | "replay" | "none";
+export type DataSourceKind = "city" | "demo" | "replay" | "station" | "none";
 
 export function stationDisplayName(stationId: string | null | undefined): string {
   if (!stationId || stationId === "—") return "—";
   if (stationId === "DEMO_FAULT") return "Sample fault";
+  const replay = /^REPLAY_([a-f0-9]{32})_\d+_(.+)$/.exec(stationId);
+  if (replay) return `Replay · ${replay[2].replaceAll("_", " ")} · ${replay[1].slice(0, 8)}`;
   if (stationId.startsWith("LIVE_")) {
     return stationId
       .slice(5)
@@ -18,7 +20,7 @@ export function dataSourceKind(stationId: string | null | undefined): DataSource
   if (!stationId || stationId === "—") return "none";
   if (stationId.startsWith("LIVE_")) return "city";
   if (stationId === "DEMO_FAULT") return "demo";
-  return "replay";
+  return stationId.startsWith("REPLAY_") || /^AWS_00[12]$/.test(stationId) ? "replay" : "station";
 }
 
 export function dataSourceLabel(kind: DataSourceKind): string {
@@ -29,6 +31,8 @@ export function dataSourceLabel(kind: DataSourceKind): string {
       return "Sample fault";
     case "replay":
       return "Saved series";
+    case "station":
+      return "Station";
     default:
       return "No data";
   }
@@ -42,6 +46,8 @@ export function dataSourceDetail(kind: DataSourceKind): string {
       return "Demonstration row · not city weather";
     case "replay":
       return "Labelled replay file";
+    case "station":
+      return "Station observations";
     default:
       return "No observation in this session";
   }

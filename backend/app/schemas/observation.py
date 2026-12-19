@@ -5,13 +5,15 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
+from app.utils.time import UtcTimestamp
+
 from app.schemas.anomaly import AnomalyEventOut
 from app.schemas.health import HealthOut
 
 
 class ObservationCreate(BaseModel):
     station_id: str = Field(min_length=1, max_length=64)
-    timestamp: datetime
+    timestamp: UtcTimestamp
     temperature_c: float | None = None
     pressure_hpa: float | None = None
     humidity_pct: float | None = None
@@ -26,7 +28,7 @@ class LiveWeatherRequest(BaseModel):
 class ObservationOut(BaseModel):
     id: int
     station_id: str
-    timestamp: datetime
+    timestamp: UtcTimestamp
     temperature_c: float | None
     pressure_hpa: float | None
     humidity_pct: float | None
@@ -61,7 +63,7 @@ class BatchIngestResponse(BaseModel):
 
 
 class TimelinePoint(BaseModel):
-    timestamp: datetime
+    timestamp: UtcTimestamp
     temperature_c: float | None
     pressure_hpa: float | None
     humidity_pct: float | None

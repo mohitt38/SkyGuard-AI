@@ -71,3 +71,11 @@ def test_csv_skip_invalid(tmp_path) -> None:
 
     rows = load_observations(path, skip_invalid=True)
     assert len(rows) == 1
+
+
+def test_station_timestamp_survives_storage_and_refresh(client) -> None:
+    source = {"station_id": "TEST_TZ", "timestamp": "2026-01-01T15:30:00+05:30", "temperature_c": 24}
+    saved = client.post("/api/v1/observations", json=source).json()
+    assert saved["observation"]["timestamp"] == "2026-01-01T10:00:00Z"
+    fetched = client.get("/api/v1/observations", params={"station_id": "TEST_TZ"}).json()
+    assert fetched["items"][0]["timestamp"] == saved["observation"]["timestamp"]

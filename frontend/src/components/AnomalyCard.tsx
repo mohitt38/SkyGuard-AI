@@ -9,6 +9,12 @@ export function AnomalyCard({ anomaly }: Props) {
   const evidence = evidenceFlags(anomaly.detector_evidence);
   const ml = anomaly.detector_evidence.ml as { evidence?: { ml_status?: string } } | undefined;
   const modelStatus = ml?.evidence?.ml_status;
+  const primaryLayer = Object.values(anomaly.detector_evidence).find((layer) =>
+    layer && typeof layer === "object" && "fired" in layer && layer.fired &&
+    "type" in layer && layer.type === anomaly.anomaly_type &&
+    "messages" in layer && Array.isArray(layer.messages) && typeof layer.messages[0] === "string"
+  ) as { messages: string[] } | undefined;
+  const reason = primaryLayer?.messages[0] ?? anomaly.explanation;
   return (
     <article className="bg-surface-card rounded-xl p-space-lg shadow-sm" data-testid="anomaly-card" data-severity={anomaly.severity}>
       <header className="flex flex-wrap items-center justify-between gap-2 mb-space-md">
@@ -33,7 +39,15 @@ export function AnomalyCard({ anomaly }: Props) {
         </div>
         <div className="md:col-span-2">
           <dt className="font-label-ui text-label-ui uppercase text-on-surface-variant">Reason</dt>
-          <dd className="text-on-surface mt-1">{anomaly.explanation}</dd>
+          <dd className="text-on-surface mt-1">{reason}</dd>
+          {reason !== anomaly.explanation ? (
+            <dd className="mt-2">
+              <details>
+                <summary className="cursor-pointer text-secondary font-semibold">Full detector explanation</summary>
+                <p className="mt-2 text-on-surface-variant">{anomaly.explanation}</p>
+              </details>
+            </dd>
+          ) : null}
         </div>
         {modelStatus ? (
           <div>

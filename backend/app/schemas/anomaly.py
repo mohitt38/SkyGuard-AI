@@ -1,16 +1,17 @@
 from __future__ import annotations
 
-from datetime import datetime
 from typing import Any
 
 from pydantic import BaseModel, Field
+
+from app.utils.time import UtcTimestamp
 
 
 class AnomalyEventOut(BaseModel):
     id: int
     observation_id: int
     station_id: str
-    timestamp: datetime
+    timestamp: UtcTimestamp
     anomaly_type: str
     severity: str
     confidence_score: float
@@ -23,7 +24,7 @@ class AnomalyEventOut(BaseModel):
     suggested_humidity: float | None = None
     correction_method: str | None = None
     detector_evidence: dict[str, Any] = Field(default_factory=dict)
-    created_at: datetime
+    created_at: UtcTimestamp
 
     model_config = {"from_attributes": True}
 
